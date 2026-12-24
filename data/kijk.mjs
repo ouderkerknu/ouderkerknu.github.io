@@ -4,6 +4,7 @@ export const projecten = [
   { slug: "kijk-ouderkerk-a-d-ijssel-krimpen-a-d-ijssel", kant: "krimpen" },
   { slug: "kijk-gouderak-lageweg", kant: "gouda" },
   { slug: "kijk-lageweg-omgeving-ijssellaan", kant: "gouda" },
+  { slug: "kijk-lageweg-t-m-burgermeester-neetstraat", kant: "gouda" },
 ];
 
 const maanden = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
