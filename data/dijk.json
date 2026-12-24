@@ -1,8 +1,8 @@
 {
- "bijgewerkt": "2026-12-24T09:51:59Z",
+ "bijgewerkt": "2026-12-24T10:16:59Z",
  "bronnen": {
-  "berichten": "2026-12-24T09:51:59Z",
-  "kaart": "2026-12-24T09:51:59Z"
+  "berichten": "2026-12-24T10:16:59Z",
+  "kaart": "2026-12-24T10:16:59Z"
  },
  "openingen": [
   {
@@ -20,6 +20,7 @@
    "weg": "Kattendijk",
    "plaats": "Gouderak",
    "soort": "hinder",
+   "sinds": "2026-10-16T15:00:00Z",
    "perioden": [
     [
      "2026-10-16T15:00:00Z",
@@ -34,6 +35,7 @@
    "weg": "IJsseldijk",
    "plaats": "Krimpen aan den IJssel",
    "soort": "dicht",
+   "sinds": "2026-10-19T05:00:00Z",
    "perioden": [
     [
      "2027-01-04T06:00:00Z",
@@ -48,6 +50,7 @@
    "weg": "IJsseldijk-Noord",
    "plaats": "Ouderkerk aan den IJssel",
    "soort": "hinder",
+   "sinds": "2026-11-30T06:00:00Z",
    "perioden": [
     [
      "2027-01-04T06:00:00Z",
@@ -298,6 +301,7 @@
    "weg": "IJsseldijk",
    "plaats": "Krimpen aan den IJssel",
    "soort": "hinder",
+   "sinds": "2026-11-23T06:00:00Z",
    "perioden": [
     [
      "2026-11-23T06:00:00Z",
@@ -312,6 +316,7 @@
    "weg": "IJsseldijk",
    "plaats": "Krimpen aan den IJssel",
    "soort": "hinder",
+   "sinds": "2026-11-30T06:00:00Z",
    "perioden": [
     [
      "2026-11-30T06:00:00Z",
@@ -326,6 +331,7 @@
    "weg": "IJsseldijk-Noord",
    "plaats": "Ouderkerk aan den IJssel",
    "soort": "dicht",
+   "sinds": "2027-01-05T06:00:00Z",
    "perioden": [
     [
      "2027-01-05T06:00:00Z",
@@ -432,6 +438,7 @@
    "weg": "Kattendijk",
    "plaats": "Gouderak",
    "soort": "dicht",
+   "sinds": "2027-01-04T08:00:00Z",
    "perioden": [
     [
      "2027-01-04T08:00:00Z",
@@ -702,6 +709,7 @@
    "weg": "IJsseldijk-Noord",
    "plaats": "Ouderkerk aan den IJssel",
    "soort": "dicht",
+   "sinds": "2027-02-08T06:00:00Z",
    "perioden": [
     [
      "2027-02-08T06:00:00Z",
@@ -772,6 +780,7 @@
    "weg": "IJsseldijk-West",
    "plaats": "Ouderkerk aan den IJssel",
    "soort": "hinder",
+   "sinds": "2027-01-05T07:00:00Z",
    "perioden": [
     [
      "2027-01-05T07:00:00Z",
@@ -790,6 +799,7 @@
    "weg": "IJsseldijk-Noord",
    "plaats": "Ouderkerk aan den IJssel",
    "soort": "hinder",
+   "sinds": "2027-01-18T06:00:00Z",
    "perioden": [
     [
      "2027-01-18T06:00:00Z",
@@ -804,6 +814,7 @@
    "weg": "IJsseldijk-Noord",
    "plaats": "Ouderkerk aan den IJssel",
    "soort": "hinder",
+   "sinds": "2027-01-12T07:00:00Z",
    "perioden": [
     [
      "2027-01-12T07:00:00Z",
@@ -818,6 +829,7 @@
    "weg": "Middelblok",
    "plaats": "Gouderak",
    "soort": "dicht",
+   "sinds": "2027-01-20T19:00:00Z",
    "perioden": [
     [
      "2027-01-20T19:00:00Z",
