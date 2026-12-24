@@ -27,6 +27,10 @@ main {
 h1 { margin: 0; font: 600 2.125rem/1.2 var(--serif); text-shadow: 0 2px 8px rgb(0 0 0 / .35); }
 h1 span { display: block; font-size: 1.25rem; font-weight: 400; font-style: italic; opacity: .85; }
 
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+/* De vraag die in elke buurtapp voorbijkomt. */
+header p { flex: none; margin: 5px 0 0; padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: rgb(255 255 255 / .9); color: #14213a; font-size: .8125rem; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
+
 /* De ruimte boven de tegels houdt het landschap zichtbaar. */
 .tegels { display: grid; gap: 10px; margin-top: auto; padding-top: 16px; }
 
@@ -85,8 +89,8 @@ footer div { display: flex; justify-content: space-between; gap: 12px; }
 @media (max-width: 389px) { nav { gap: 6px; } nav a { padding: 0 6px; font-size: .75rem; } }
 .geenscript { position: fixed; inset: auto 0 0; margin: 0; padding: 16px; text-align: center; background: #000; }
 
-/* Op de kleinste telefoons past de naam op één regel. */
-@media (max-height: 600px) and (max-width: 480px) { h1 { font-size: 1.75rem; } h1 span { display: inline; font-size: 1.125rem; } }
+@media (min-width: 430px) { .smal { display: none; } }
+@media (max-width: 389px) { h1 { font-size: 1.75rem; } h1 span { font-size: 1.125rem; } }
 
 /* Op een breed scherm zou anders alleen de lucht te zien zijn. */
 @media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; } }
