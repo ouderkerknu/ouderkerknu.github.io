@@ -15,14 +15,17 @@ function teken() {
   const nu = new Date();
   document.documentElement.dataset.dagdeel = dagdeel(nu);
   if (!geladen) return;
+  let bekend = false;
   for (const route of GEBIED.routes) {
     const tegel = document.getElementById(route);
     const status = bepaal(route, bestand, nu);
     tegel.dataset.stand = status.stand;
+    bekend ||= status.stand !== "onbekend";
     tegel.querySelector(".titel").textContent = TITELS[status.stand];
     tegel.querySelector(".uitleg").textContent = status.uitleg;
     tegel.querySelector(".straks").textContent = status.straks ?? "";
   }
+  document.getElementById("grap").hidden = !bekend;
   document.getElementById("bijgewerkt").textContent = bestand ? `Bijgewerkt ${bijgewerktTekst(bestand.bijgewerkt)}` : "";
   pasTitels();
 }

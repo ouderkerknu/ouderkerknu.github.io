@@ -81,6 +81,8 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .arm { transform-box: view-box; transform-origin: 11.18px 50px; transform: rotate(var(--hoek)); transition: transform .9s cubic-bezier(.34, 1.35, .64, 1); filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
 .lamp { fill: var(--kleur); filter: drop-shadow(0 0 5px var(--kleur)); transition: fill .4s; }
 
+#grap { margin: 10px 0 0; text-align: center; font: italic 1rem/1.25 var(--serif); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+
 footer { display: grid; gap: 6px; margin-top: 12px; padding: 0 4px; font-size: .8125rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 h2 { margin: 0; font: inherit; font-weight: 600; color: #fff; }
 nav { display: flex; gap: 8px; margin: 0 -4px; }
@@ -91,6 +93,9 @@ footer div { display: flex; justify-content: space-between; gap: 12px; }
 
 @media (min-width: 430px) { .smal { display: none; } }
 @media (max-width: 389px) { h1 { font-size: 1.75rem; } h1 span { font-size: 1.125rem; } }
+
+/* Lage telefoons: iets krapper, zodat alles in beeld blijft. */
+@media (max-height: 600px) { .tegels { gap: 8px; } .tegel { padding-block: 10px; } #grap { margin-top: 7px; } footer { margin-top: 7px; } }
 
 /* Op een breed scherm zou anders alleen de lucht te zien zijn. */
 @media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; } }
