@@ -98,7 +98,10 @@ nav a { display: flex; align-items: center; min-height: 44px; padding: 0 6px; co
 @media (max-height: 600px) { .tegels { gap: 8px; } .tegel { padding-block: 10px; } footer { margin-top: 6px; } }
 
 /* Op een breed scherm zou anders alleen de lucht te zien zijn. */
-@media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; } }
+@media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; }
+  /* Daar is de onderkant licht. Donkerder maken, anders zijn de bronnen niet te lezen. */
+  .achtergrond::after { content: ""; position: absolute; inset: auto 0 0; height: 130px; background: linear-gradient(transparent, rgb(4 12 24 / .8) 65%); }
+}
 @media (prefers-reduced-motion: reduce) { .tegel, .titel, .arm, .lamp { transition: none; } }
 
 /* Meldingen van buurtgenoten */
