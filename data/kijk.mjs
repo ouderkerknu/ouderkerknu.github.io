@@ -101,8 +101,14 @@ function maakPerioden(wanneer, uren) {
   return uit;
 }
 
-const dichtRe = /(afgesloten|afsluiting|weer dicht|gestremd|einde.{0,20}openstelling)/i;
-const nietDichtRe = /(\bniet afgesloten|\bgeen\b.{0,25}afsluiting|gaat niet door|gaan niet door|opgeheven|beëindigd|verlichting|\bwater\b|drinkwater|waterleiding|\bbus\b|buslijn|fietsverkeer|gedeeltelijke? af|halve|parkeerplaats)/i;
+const dichtRe = /(afgesloten|afsluiting|weer dicht|gestremd|stremming|geen (?:doorgaand )?verkeer mogelijk|einde.{0,20}openstelling)/i;
+// Water of een parkeerplaats telt alleen als dat zelf is afgesloten, dus als het ervoor staat.
+const nietDichtRe = /(\bniet afgesloten|\bgeen\b.{0,25}afsluiting|gaat niet door|gaan niet door|opgeheven|beëindigd|fietsverkeer|gedeeltelijke? af|halve|(?:verlichting|water|waterleiding|watervoorziening|parkeerplaats)\b.{0,80}(?:afgesloten|afsluiting))/i;
+// Zonder datum telt een zin alleen als er staat dat de weg nu dicht is.
+const nuDichtRe = /^(?!.*\b(?:was|waren|geweest)\b).*(afgesloten|weer dicht|gestremd|geen (?:doorgaand )?verkeer mogelijk)/i;
+const verwijstRe = /(deze dag|die dag|deze werkzaamheden|deze periode|die periode)/i;
+const zijstraatRe = /(ijssellaan|breekade|geitenwei)/i;
+const busRe = /\b(bus|buslijn)\b/i;
 const openRe = /(openstelling|opengesteld|weer open|weer bereikbaar)/i;
 const plekRe = /(\bbij\b|t\.?h\.?v|ter hoogte|\bnr\b|nummer)/i;
 
@@ -122,7 +128,21 @@ export function leesBerichten(berichten, nu = new Date()) {
     const m = b.tekst.match(new RegExp(`(\\d{1,2}) (${maandRe}) (\\d{4}) worden de werkzaamheden hervat`, "i"));
     return m ? [nl(Number(m[3]), maandNr(m[2]), Number(m[1]), 7)] : [];
   });
-  const raakt = (kant, weg, b) => b.kanten.includes(kant) && (kant === "krimpen" || weg === b.weg || weg === "IJsseldijk" || b.weg === "IJsseldijk");
+  const raakt = (kant, weg, b) => b.kanten.includes(kant) && (kant === "krimpen" || weg === b.weg || weg === "IJsseldijk" || weg === "dijk" || b.weg === "IJsseldijk");
+  const zinnenVan = b => b.body.flatMap(r => r.split(/(?<=[.!?]) /));
+  /** Wanneer geldt de afsluiting uit dit bericht? Null als er geen datum staat. */
+  const wanneerVan = b => {
+    const inTitel = leesDatum(b.titel, b.op);
+    if (inTitel) return inTitel;
+    const zin = zinnenVan(b).find(z => leesDatum(z, b.op));
+    const d = zin && leesDatum(zin, b.op);
+    return d ? (d.dagen && !dichtRe.test(zin) ? { van: d.dagen[0], tot: null } : d) : null;
+  };
+  /** Een aangekondigde afsluiting beëindigt een openstelling pas als die afsluiting begint. */
+  const beginVan = b => {
+    const w = wanneerVan(b), eerste = w && (w.van ?? w.dagen[0]);
+    return new Date(Math.max(b.op, eerste ? nl(...eerste) : 0));
+  };
 
   const openingen = [], sluitingen = [], twijfel = [];
   const voegToe = (doel, b, kant, weg, perioden, extra = {}) => {
@@ -138,23 +158,17 @@ export function leesBerichten(berichten, nu = new Date()) {
     for (const kant of b.kanten) {
       if (b.opent) {
         const einden = [b.op.getTime() + 14 * dag, ...hervattingen.filter(h => h > b.op)];
-        const later = lijst.find(c => c.op > b.op && c.sluit && raakt(kant, b.weg, c) && !leesDatum(c.titel, c.op));
-        if (later) einden.push(later.op);
+        einden.push(...lijst.filter(c => c.op > b.op && c.sluit && raakt(kant, b.weg, c)).map(beginVan));
         const tot = new Date(Math.min(...einden));
         if (tot > nu) openingen.push({ kant, weg: b.weg, van: iso(b.op), tot: iso(tot), zeker: b.kanten.length === 1 && !plekRe.test(b.titel) });
         continue;
       }
       if (!b.sluit) continue;
 
-      const zinnen = b.body.flatMap(r => r.split(/(?<=[.!?]) /));
+      const zinnen = zinnenVan(b);
       const uren = urenIn(b.titel) ?? urenIn(zinnen.find(z => dichtRe.test(z) && urenIn(z)) ?? "");
-      const doel = b.kanten.length === 1 ? sluitingen : twijfel;
-      let wanneer = leesDatum(b.titel, b.op);
-      if (!wanneer) {
-        const zin = zinnen.find(z => leesDatum(z, b.op));
-        const d = zin && leesDatum(zin, b.op);
-        if (d) wanneer = d.dagen && !dichtRe.test(zin) ? { van: d.dagen[0], tot: null } : d;
-      }
+      const doel = b.kanten.length === 1 && !busRe.test(b.titel) ? sluitingen : twijfel;
+      const wanneer = wanneerVan(b);
       if (/(diverse|meerdere|verschillende|toelichting)/i.test(b.titel)) {
         voegToe(twijfel, b, kant, b.weg, [[b.op, new Date(b.op.getTime() + 7 * dag)]]);
       } else if (!wanneer) {
@@ -183,12 +197,19 @@ export function leesBerichten(berichten, nu = new Date()) {
 
     // Staat de afsluiting alleen in de tekst, dan is dat reden voor twijfel.
     if (!b.sluit && !b.opent) {
-      const titelDatum = leesDatum(b.titel, b.op);
-      for (const zin of b.body.flatMap(r => r.split(/(?<=[.!?]) /))) {
-        const weg = wegIn(zin) ?? b.weg;
+      let eerder = null;
+      for (const zin of [b.titel, ...zinnenVan(b)]) {
+        const eigen = leesDatum(zin, b.op);
+        const d = eigen ?? (verwijstRe.test(zin) ? eerder : null);
+        eerder = eigen ?? eerder;
+        // Noemt KIJK geen dijkweg en ook geen zijstraat, dan gaat het over de dijk in dat werkgebied.
+        const weg = wegIn(zin) ?? b.weg ?? (zijstraatRe.test(b.titel + zin) ? null : wegIn(b.tekst) ?? (b.kant && "dijk"));
         if (!weg || !dichtRe.test(zin) || nietDichtRe.test(zin)) continue;
-        const d = leesDatum(zin, b.op) ?? (/deze dag/i.test(zin) ? titelDatum : null);
-        if (!d) continue;
+        if (!d) {
+          if (zin !== b.titel && !nuDichtRe.test(zin)) continue;
+          for (const kant of kantenVan(b.kant, weg, b.tekst)) voegToe(twijfel, b, kant, weg, [[b.op, new Date(b.op.getTime() + 7 * dag)]]);
+          continue;
+        }
         const wanneer = d.van && !d.tot ? { van: d.van, tot: leesEind(zin, nl(...d.van), b.op) ?? d.van } : d;
         for (const kant of kantenVan(b.kant, weg, b.tekst)) voegToe(twijfel, b, kant, weg, maakPerioden(wanneer, urenIn(zin)), { losGenoemd: true });
       }
@@ -212,7 +233,8 @@ export function leesKaart(kaart, nu = new Date()) {
 }
 
 /**
- * Een openstelling haalt afsluitingen weg die op dat moment al liepen. Latere afsluitingen blijven staan.
+ * Een openstelling haalt afsluitingen weg die op dat moment al liepen, ook als NDW die per dag plant.
+ * Afsluitingen die pas later beginnen blijven staan.
  * Gaat het bericht maar over één plek, dan wordt een NDW-afsluiting op die weg onzeker in plaats van open.
  */
 export function verwerk(meldingen, openingen) {
@@ -222,8 +244,9 @@ export function verwerk(meldingen, openingen) {
     let perioden = m.perioden;
     for (const o of openingen.filter(o => o.kant === m.kant && (o.kant === "krimpen" || o.weg === m.weg || o.weg === "IJsseldijk"))) {
       perioden = perioden.flatMap(([van, tot]) => {
-        if (!(van <= o.van && o.van < tot)) return [[van, tot]];
-        if (!o.zeker) onzeker.push({ kant: m.kant, weg: m.weg, perioden: [[o.van, o.tot < tot ? o.tot : tot]] });
+        const liep = van <= o.van || (m.sinds && m.sinds <= o.van && van < o.tot);
+        if (!liep || tot <= o.van) return [[van, tot]];
+        if (!o.zeker) onzeker.push({ kant: m.kant, weg: m.weg, perioden: [[van > o.van ? van : o.van, o.tot < tot ? o.tot : tot]] });
         return o.tot < tot ? [[o.tot, tot]] : [];
       });
     }

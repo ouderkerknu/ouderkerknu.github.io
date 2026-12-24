@@ -35,14 +35,16 @@ export function filterDijk(xml, nu = new Date()) {
       const van = eerste.match(/overallStartTime>([^<]+)</)?.[1], tot = eerste.match(/overallEndTime>([^<]+)</)?.[1];
       if (van && tot) perioden = [[van, tot]];
     }
-    perioden = perioden.map(p => p.map(t => new Date(t)))
+    perioden = perioden.map(p => p.map(t => new Date(t)));
+    const sinds = iso(new Date(Math.min(...perioden.map(p => p[0]))));
+    perioden = perioden
       .filter(([van, tot]) => tot > nu && van < grens)
       .sort((a, b) => a[0] - b[0])
       .map(p => p.map(iso));
     if (!perioden.length) continue;
 
     const kant = plaats === "Krimpen aan den IJssel" || weg === "IJsseldijk-West" || weg === "IJsseldijk" ? "krimpen" : "gouda";
-    meldingen.push({ id: Number(naam.match(/\((\d+)\)$/)[1]), kant, weg, plaats, soort, perioden });
+    meldingen.push({ id: Number(naam.match(/\((\d+)\)$/)[1]), kant, weg, plaats, soort, sinds, perioden });
   }
   if (herkend < 1000) throw new Error(`Formaat gewijzigd: ${herkend} namen herkend`);
   meldingen.sort((a, b) => a.id - b.id);
