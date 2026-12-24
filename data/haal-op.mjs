@@ -1,43 +1,68 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { filterDijk } from "./filter.mjs";
-import { projecten, verwerk, zoekOpeningen } from "./kijk.mjs";
+import { leesBerichten, leesKaart, projecten, verwerk } from "./kijk.mjs";
 
 const bestand = new URL("./dijk.json", import.meta.url);
 const nu = new Date();
+const nuTekst = nu.toISOString().replace(/\.\d{3}Z$/, "Z");
+const oud = await readFile(bestand, "utf8").then(JSON.parse).catch(() => ({}));
+const geldig = p => new Date(p[1]) > nu;
+
+async function haal(url, wachttijd = 30_000) {
+  const antwoord = await fetch(url, { signal: AbortSignal.timeout(wachttijd) });
+  if (!antwoord.ok) throw new Error(`${new URL(url).host} gaf ${antwoord.status}`);
+  return antwoord;
+}
 
 async function haalNDW() {
-  const antwoord = await fetch("https://opendata.ndw.nu/planningsfeed_wegwerkzaamheden_en_evenementen.xml.gz", { signal: AbortSignal.timeout(180_000) });
-  if (!antwoord.ok) throw new Error(`NDW gaf ${antwoord.status}`);
+  const antwoord = await haal("https://opendata.ndw.nu/planningsfeed_wegwerkzaamheden_en_evenementen.xml.gz", 180_000);
   if (nu - Date.parse(antwoord.headers.get("last-modified")) > 12 * 36e5) throw new Error("NDW-bestand is ouder dan 12 uur");
   let bytes = Buffer.from(await antwoord.arrayBuffer());
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = gunzipSync(bytes);
   return filterDijk(bytes.toString("utf8"), nu);
 }
 
-async function haalKIJK() {
+async function haalBerichten() {
   const berichten = [];
   for (const { slug, kant } of projecten) {
-    const antwoord = await fetch(`https://api.debouwapp.nl/api/v4/projects/${slug}/updates`, { signal: AbortSignal.timeout(30_000) });
-    if (!antwoord.ok) throw new Error(`KIJK gaf ${antwoord.status}`);
-    const updates = (await antwoord.json())["hydra:member"];
+    const updates = (await (await haal(`https://api.debouwapp.nl/api/v4/projects/${slug}/updates`)).json())["hydra:member"];
     if (!updates?.length) throw new Error("KIJK gaf geen berichten");
     berichten.push(...updates.map(u => ({ kant, createdAt: u.createdAt, content: u.content ?? "" })));
   }
-  return zoekOpeningen(berichten, nu);
+  return leesBerichten(berichten, nu);
 }
 
 const ndw = await haalNDW();
-let openingen;
+
+// Valt een KIJK-bron uit, dan blijft de vorige informatie gelden. De app toont "Niet zeker" als dat een dag duurt.
+const bronnen = { berichten: oud.bronnen?.berichten ?? null, kaart: oud.bronnen?.kaart ?? null };
+let berichten, kaart;
 try {
-  openingen = await haalKIJK();
+  berichten = await haalBerichten();
+  bronnen.berichten = nuTekst;
 } catch (fout) {
-  // KIJK even onbereikbaar: de laatst bekende openstelling blijft gelden tot de einddatum.
   console.log(`::warning::${fout.message}`);
-  const oud = await readFile(bestand, "utf8").then(JSON.parse).catch(() => ({}));
-  openingen = (oud.openingen ?? []).filter(o => new Date(o.tot) > nu);
+  berichten = {
+    openingen: (oud.openingen ?? []).filter(o => new Date(o.tot) > nu),
+    sluitingen: (oud.meldingen ?? []).filter(m => m.bron === "kijk").map(m => ({ ...m, perioden: m.perioden.filter(geldig) })),
+  };
+}
+try {
+  kaart = leesKaart(await (await haal("https://www.omleidingennet.nl/api/map/cmkcfu008000004l94ijwbch9")).json(), nu);
+  bronnen.kaart = nuTekst;
+} catch (fout) {
+  console.log(`::warning::${fout.message}`);
+  kaart = (oud.twijfel ?? []).map(m => ({ ...m, perioden: m.perioden.filter(geldig) }));
 }
 
-const resultaat = { ...ndw, openingen, meldingen: verwerk(ndw.meldingen, openingen) };
+const { openingen, sluitingen } = berichten;
+const resultaat = {
+  bijgewerkt: ndw.bijgewerkt,
+  bronnen,
+  openingen,
+  meldingen: verwerk([...ndw.meldingen.map(m => ({ ...m, bron: "ndw" })), ...sluitingen], openingen),
+  twijfel: verwerk(kaart, openingen),
+};
 await writeFile(bestand, JSON.stringify(resultaat, null, 1) + "\n");
-console.log(`${resultaat.meldingen.length} meldingen, ${openingen.length} openstellingen`);
+console.log(`${resultaat.meldingen.length} meldingen, ${openingen.length} openstellingen, ${resultaat.twijfel.length} twijfelgevallen`);
