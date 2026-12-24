@@ -9,7 +9,6 @@ const GENOEG = 2;
  * Voegt meldingen toe aan de status uit de bronnen.
  * Losse meldingen overrulen de bronnen niet: "dicht" maakt van Open hooguit "Niet zeker", "open" verandert niets.
  * Zijn de laatste twee gelijk, dan wel: twee keer "dicht" wordt "Dicht", twee keer "open" wordt "Mogelijk open".
- * Meldt de KIJK-kaart al een afsluiting en ziet iemand dat het dicht is, zonder tegenspraak, dan is het "Dicht".
  */
 function metMeldingen(status, meldingen, nu) {
   const recent = meldingen.filter(m => nu - m.tijd < MELDING_GELDIG).sort((a, b) => a.tijd - b.tijd);
@@ -31,7 +30,6 @@ function metMeldingen(status, meldingen, nu) {
   if (genoeg && ["dicht", "twijfel", "onbekend"].includes(status.stand)) {
     return { ...status, stand: "mogelijk", uitleg: status.uitleg.replace("Volgens planning tot", "Planning: dicht tot"), melding };
   }
-  if (status.opKaart && !anders && laatste.stand === "dicht") return { ...status, stand: "dicht", melding };
   const dichtGemeld = !genoeg && recent.some(m => m.stand === "dicht");
   if (dichtGemeld && (status.stand === "open" || status.stand === "deels")) {
     return { ...status, stand: "twijfel", uitleg: status.stand === "open" ? "Volgens de bronnen open" : status.uitleg, melding };
