@@ -2,7 +2,7 @@
 
 // Alles wat per dorp of gemeente verschilt.
 const GEBIED = {
-  gegevens: "https://raw.githubusercontent.com/famadam-art/OuderkerkNu/main/data/dijk.json",
+  gegevens: "https://raw.githubusercontent.com/ouderkerknu/ouderkerknu.github.io/main/data/dijk.json",
   kaart: "https://bereikbaarheidkijk.nl/",
   routes: {
     krimpen: "https://debouw.app/projects/kijk-ouderkerk-a-d-ijssel-krimpen-a-d-ijssel",
