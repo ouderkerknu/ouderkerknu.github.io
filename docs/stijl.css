@@ -38,7 +38,7 @@ header p { flex: none; margin: 5px 0 0; padding: 7px 12px; border-radius: 16px 1
   position: relative;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   padding: 15px 18px;
   border-radius: 26px;
   color: rgb(255 255 255 / .8);

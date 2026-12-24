@@ -1,4 +1,4 @@
-// Statusregels. Zelfde uitkomst als Dijk.swift en Dagdeel.swift in de iOS-app: pas je hier iets aan, doe het daar ook.
+// Statusregels. Zelfde status als Dijk.swift en Dagdeel.swift in de iOS-app, met kortere teksten.
 "use strict";
 
 const UUR = 3600e3;
@@ -15,9 +15,10 @@ function delen(datum) {
 }
 const tijd = datum => { const d = delen(datum); return `${d.uur}:${d.minuut}`; };
 const dagMaand = datum => { const d = delen(datum); return `${d.dag} ${MAANDEN[d.maand - 1]}`; };
+const dagKort = datum => { const d = delen(datum); return `${d.dag} ${MAANDEN[d.maand - 1].slice(0, 3).replace("maa", "mrt")}`; };
 const zelfdeDag = (a, b) => { const x = delen(a), y = delen(b); return x.jaar === y.jaar && x.maand === y.maand && x.dag === y.dag; };
 const moment = (datum, nu) => zelfdeDag(datum, nu) ? tijd(datum) : dagMaand(datum);
-const bijgewerktTekst = datum => { const d = delen(datum); return `${d.dag} ${MAANDEN[d.maand - 1].slice(0, 3).replace("maa", "mrt")} ${d.uur}:${d.minuut}`; };
+const bijgewerktTekst = datum => `${dagKort(datum)} ${tijd(datum)}`;
 
 /** Leest dijk.json streng: klopt er iets niet, dan telt het hele bestand niet mee. */
 function leesBestand(json) {
@@ -64,9 +65,9 @@ function bepaal(route, bestand, nu) {
   // "Open" staat er alleen als geen enkele bron iets anders zegt.
   const onzeker = bestand.twijfel.find(t => t.kant === route && t.perioden.some(loopt));
   if (onzeker) {
-    const uitleg = onzeker.bron === "ndw" ? `NDW en KIJK spreken elkaar tegen over de ${onzeker.weg}`
-      : onzeker.bron === "kijk" ? `KIJK schrijft over een afsluiting op de ${onzeker.weg}`
-      : `Alleen de KIJK-kaart meldt een afsluiting op de ${onzeker.weg}`;
+    const uitleg = onzeker.bron === "ndw" ? "Bronnen spreken elkaar tegen"
+      : onzeker.bron === "kijk" ? "KIJK noemt een afsluiting"
+      : "KIJK-kaart meldt afsluiting";
     return status("twijfel", uitleg, straks, onzeker.bron === "kaart");
   }
   if (bestand.bronnen.some(b => !b || nu - b > 6 * UUR)) return status("twijfel", "KIJK is nu niet te bereiken", straks);
@@ -87,8 +88,8 @@ function volgende(meldingen, nu) {
   }
   if (!eerste || eerste[0] - nu >= 14 * DAG) return null;
   const [van, tot] = eerste;
-  const dag = zelfdeDag(van, nu) ? "Vandaag" : dagMaand(van);
-  return zelfdeDag(van, tot) ? `${dag} dicht, ${tijd(van)} tot ${tijd(tot)}` : `${dag} weer dicht, tot ${dagMaand(tot)}`;
+  const dag = zelfdeDag(van, nu) ? "Vandaag" : dagKort(van);
+  return zelfdeDag(van, tot) ? `${dag} dicht, ${tijd(van)}–${tijd(tot)}` : `${dag} weer dicht, tot ${dagKort(tot)}`;
 }
 
 /** Kiest de achtergrond bij de stand van de zon in Nederland. */
