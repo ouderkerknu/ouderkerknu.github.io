@@ -1,7 +1,7 @@
 name: Dijk bijwerken
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "11,41 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
