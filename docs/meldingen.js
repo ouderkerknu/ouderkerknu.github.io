@@ -6,6 +6,7 @@ const MELDING_GELDIG = 2 * UUR;
 /**
  * Voegt meldingen toe aan de status uit de bronnen.
  * Meldingen overrulen de bronnen nooit: "dicht" maakt van Open hooguit "Niet zeker", "open" verandert niets.
+ * Meldt de KIJK-kaart al een afsluiting en ziet iemand dat het dicht is, zonder tegenspraak, dan is het "Dicht".
  */
 function metMeldingen(status, meldingen, nu) {
   const recent = meldingen.filter(m => nu - m.tijd < MELDING_GELDIG).sort((a, b) => a.tijd - b.tijd);
@@ -15,9 +16,10 @@ function metMeldingen(status, meldingen, nu) {
   const anders = recent.findLast(m => m.stand !== laatste.stand);
   const woord = { open: "Open", dicht: "Dicht" };
   const melding = anders
-    ? `${woord[anders.stand]} gemeld ${tijd(anders.tijd)}, ${laatste.stand} ${tijd(laatste.tijd)}`
+    ? `${woord[anders.stand]} ${tijd(anders.tijd)}, ${laatste.stand} ${tijd(laatste.tijd)}`
     : `${laatste.stand === status.stand ? "Bevestigd" : `${woord[laatste.stand]} gemeld`}, ${tijd(laatste.tijd)}${recent.length > 1 ? ` (${recent.length}x)` : ""}`;
 
+  if (status.opKaart && !anders && laatste.stand === "dicht") return { ...status, stand: "dicht", melding };
   const dichtGemeld = recent.some(m => m.stand === "dicht");
   if (dichtGemeld && (status.stand === "open" || status.stand === "deels")) {
     return { ...status, stand: "twijfel", uitleg: status.stand === "open" ? "Volgens de bronnen open" : status.uitleg, melding };
