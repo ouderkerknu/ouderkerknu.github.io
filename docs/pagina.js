@@ -1,13 +1,9 @@
 "use strict";
 
-// Alles wat per dorp of gemeente verschilt.
+// Alles wat per dorp of gemeente verschilt. De links staan in index.html.
 const GEBIED = {
   gegevens: "https://raw.githubusercontent.com/ouderkerknu/ouderkerknu.github.io/main/data/dijk.json",
-  kaart: "https://bereikbaarheidkijk.nl/",
-  routes: {
-    krimpen: "https://debouw.app/projects/kijk-ouderkerk-a-d-ijssel-krimpen-a-d-ijssel",
-    gouda: "https://debouw.app/projects/kijk-gouderak-lageweg",
-  },
+  routes: ["krimpen", "gouda"],
 };
 const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", onbekend: "Onbekend" };
 
@@ -19,11 +15,10 @@ function teken() {
   const nu = new Date();
   document.documentElement.dataset.dagdeel = dagdeel(nu);
   if (!geladen) return;
-  for (const [route, info] of Object.entries(GEBIED.routes)) {
+  for (const route of GEBIED.routes) {
     const tegel = document.getElementById(route);
     const status = bepaal(route, bestand, nu);
     tegel.dataset.stand = status.stand;
-    tegel.href = status.opKaart ? GEBIED.kaart : info;
     tegel.querySelector(".titel").textContent = TITELS[status.stand];
     tegel.querySelector(".uitleg").textContent = status.uitleg;
     tegel.querySelector(".straks").textContent = status.straks ?? "";
