@@ -3,6 +3,8 @@
 // Alles wat per dorp of gemeente verschilt. De links staan in index.html.
 const GEBIED = {
   gegevens: "https://raw.githubusercontent.com/ouderkerknu/ouderkerknu.github.io/main/data/dijk.json",
+  // Adres van de meldingendienst bij Cloudflare. Leeg: de pagina werkt zonder.
+  meldingen: "https://ouderkerknu.buurtpreventiepolderpark.workers.dev/meldingen",
   routes: ["krimpen", "gouda"],
 };
 const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", onbekend: "Onbekend" };
@@ -10,6 +12,8 @@ const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "N
 let bestand = null;
 let geladen = false;
 let bezig = false;
+let meldingen = null; // null: nog niets van de meldingendienst gehoord
+let keuze = {};
 
 function teken() {
   const nu = new Date();
@@ -18,15 +22,22 @@ function teken() {
   let bekend = false;
   for (const route of GEBIED.routes) {
     const tegel = document.getElementById(route);
-    const status = bepaal(route, bestand, nu);
+    const status = metMeldingen(bepaal(route, bestand, nu), (meldingen ?? []).filter(m => m.kant === route), nu);
     tegel.dataset.stand = status.stand;
     bekend ||= status.stand !== "onbekend";
     tegel.querySelector(".titel").textContent = TITELS[status.stand];
     tegel.querySelector(".uitleg").textContent = status.uitleg;
     tegel.querySelector(".straks").textContent = status.straks ?? "";
+    tegel.querySelector(".melding").hidden = !status.melding;
+    tegel.querySelector(".melding span").textContent = status.melding ?? "";
   }
   document.getElementById("grap").hidden = !bekend;
   document.getElementById("bijgewerkt").textContent = bestand ? `Bijgewerkt ${bijgewerktTekst(bestand.bijgewerkt)}` : "";
+  const net = nu - bewaard("gemeld") < 15 * 60e3;
+  const meld = document.getElementById("meld");
+  meld.hidden = !meldingen;
+  meld.disabled = net;
+  meld.textContent = net ? "Bedankt voor je melding" : "Net langsgereden? Klopt het?";
   pasTitels();
 }
 
@@ -39,25 +50,98 @@ function pasTitels() {
   }
 }
 
+/** Haalt JSON op en geeft het na 15 seconden op. */
+async function haal(adres, opties) {
+  const stop = new AbortController();
+  const wekker = setTimeout(() => stop.abort(), 15e3);
+  try {
+    const antwoord = await fetch(adres, { cache: "no-store", signal: stop.signal, ...opties });
+    if (!antwoord.ok) throw Object.assign(new Error(`${adres} gaf ${antwoord.status}`), { status: antwoord.status });
+    return await antwoord.json();
+  } finally {
+    clearTimeout(wekker);
+  }
+}
+
+async function haalMeldingen() {
+  if (!GEBIED.meldingen) return;
+  try {
+    meldingen = leesMeldingen(await haal(GEBIED.meldingen));
+  } catch (fout) {
+    // Eerdere meldingen blijven staan tot ze na twee uur verlopen.
+    console.warn(fout);
+  }
+  teken();
+}
+
 async function ververs() {
   teken();
   if (bezig) return;
   bezig = true;
-  const stop = new AbortController();
-  const wekker = setTimeout(() => stop.abort(), 15e3);
+  const metMensen = haalMeldingen();
   try {
-    const antwoord = await fetch(GEBIED.gegevens, { cache: "no-store", signal: stop.signal });
-    if (!antwoord.ok) throw new Error(`GitHub gaf ${antwoord.status}`);
-    bestand = leesBestand(await antwoord.json());
+    bestand = leesBestand(await haal(GEBIED.gegevens));
   } catch (fout) {
     // Het vorige bestand blijft gelden. Na zes uur wordt dat vanzelf "Onbekend".
     console.warn(fout);
   }
-  clearTimeout(wekker);
+  // Even wachten op de meldingen, anders staat er eerst kort "Open" terwijl er net "dicht" is gemeld.
+  await Promise.race([metMensen, new Promise(klaar => setTimeout(klaar, 3e3))]);
   bezig = false;
   geladen = true;
   teken();
 }
+
+/** Opslag op de telefoon zelf. In een privévenster kan die ontbreken. */
+function bewaard(naam) { try { return localStorage.getItem(naam) ?? 0; } catch { return 0; } }
+function bewaar(naam, waarde) { try { localStorage.setItem(naam, waarde); } catch {} }
+
+const el = id => document.getElementById(id);
+
+function tekenKeuze() {
+  for (const rij of document.querySelectorAll(".kies")) {
+    const kant = rij.dataset.kant;
+    const stand = el(kant).dataset.stand;
+    el(`nu-${kant}`).textContent = `Nu: ${TITELS[stand]}`;
+    const knoppen = rij.querySelectorAll("button");
+    antwoorden(stand).forEach(([waarde, tekst], i) => {
+      knoppen[i].textContent = tekst;
+      knoppen[i].dataset.kies = waarde;
+      knoppen[i].setAttribute("aria-pressed", keuze[kant] === waarde);
+    });
+  }
+  el("verstuur").disabled = !Object.keys(keuze).length;
+}
+
+async function verstuur() {
+  el("verstuur").disabled = true;
+  el("mislukt").textContent = "";
+  const telefoon = bewaard("telefoon") || crypto.randomUUID();
+  bewaar("telefoon", telefoon);
+  try {
+    // Zonder Content-Type application/json hoeft de browser niet eerst toestemming te vragen.
+    meldingen = leesMeldingen(await haal(GEBIED.meldingen, { method: "POST", body: JSON.stringify({ telefoon, standen: keuze }) }));
+    bewaar("gemeld", Date.now());
+    el("blad").close();
+    teken();
+  } catch (fout) {
+    console.warn(fout);
+    el("mislukt").textContent = fout.status === 429 ? "Er is net al gemeld. Probeer het over een kwartier." : "Melden lukt nu niet. Probeer het later.";
+    el("verstuur").disabled = false;
+  }
+}
+
+el("meld").addEventListener("click", () => { keuze = {}; el("mislukt").textContent = ""; tekenKeuze(); el("blad").showModal(); });
+el("sluit").addEventListener("click", () => el("blad").close());
+el("blad").addEventListener("click", e => { if (e.target === el("blad")) el("blad").close(); });
+el("verstuur").addEventListener("click", verstuur);
+for (const rij of document.querySelectorAll(".kies")) rij.addEventListener("click", e => {
+  const knop = e.target.closest("button");
+  if (!knop) return;
+  const { kant } = rij.dataset;
+  if (keuze[kant] === knop.dataset.kies) delete keuze[kant]; else keuze[kant] = knop.dataset.kies;
+  tekenKeuze();
+});
 
 addEventListener("resize", pasTitels);
 addEventListener("pageshow", e => { if (e.persisted) ververs(); });

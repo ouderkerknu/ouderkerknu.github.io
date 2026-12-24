@@ -1,0 +1,44 @@
+// Meldingen van mensen die net langs de dijk reden, naast de status uit de bronnen.
+"use strict";
+
+const MELDING_GELDIG = 2 * UUR;
+
+/**
+ * Voegt meldingen toe aan de status uit de bronnen.
+ * Meldingen overrulen de bronnen nooit: "dicht" maakt van Open hooguit "Niet zeker", "open" verandert niets.
+ */
+function metMeldingen(status, meldingen, nu) {
+  const recent = meldingen.filter(m => nu - m.tijd < MELDING_GELDIG).sort((a, b) => a.tijd - b.tijd);
+  if (!recent.length) return { ...status, melding: null };
+
+  const laatste = recent.at(-1);
+  const anders = recent.findLast(m => m.stand !== laatste.stand);
+  const woord = { open: "Open", dicht: "Dicht" };
+  const melding = anders
+    ? `${woord[anders.stand]} gemeld ${tijd(anders.tijd)}, ${laatste.stand} ${tijd(laatste.tijd)}`
+    : `${laatste.stand === status.stand ? "Bevestigd" : `${woord[laatste.stand]} gemeld`}, ${tijd(laatste.tijd)}${recent.length > 1 ? ` (${recent.length}x)` : ""}`;
+
+  const dichtGemeld = recent.some(m => m.stand === "dicht");
+  if (dichtGemeld && (status.stand === "open" || status.stand === "deels")) {
+    return { ...status, stand: "twijfel", uitleg: status.stand === "open" ? "Volgens de bronnen open" : status.uitleg, melding };
+  }
+  // De melding zegt al genoeg, dus een regel minder op de tegel.
+  if (status.uitleg === "Geen afsluiting gemeld") return { ...status, uitleg: "", melding };
+  return { ...status, melding };
+}
+
+/** De twee antwoorden bij de status die er nu staat. Is die niet duidelijk open of dicht, dan valt er niets te bevestigen. */
+function antwoorden(stand) {
+  if (stand === "open") return [["open", "Klopt"], ["dicht", "Nee, dicht"]];
+  if (stand === "dicht") return [["dicht", "Klopt"], ["open", "Nee, open"]];
+  return [["open", "Open"], ["dicht", "Dicht"]];
+}
+
+/** Leest het antwoord van de meldingendienst. Wat niet klopt, telt niet mee. */
+function leesMeldingen(json) {
+  return json.meldingen
+    .filter(m => typeof m.kant === "string" && ["open", "dicht"].includes(m.stand) && Number.isFinite(m.tijd))
+    .map(m => ({ kant: m.kant, stand: m.stand, tijd: new Date(m.tijd) }));
+}
+
+if (typeof module !== "undefined") module.exports = { metMeldingen, antwoorden, leesMeldingen };

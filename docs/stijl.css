@@ -101,3 +101,31 @@ footer div { display: flex; justify-content: space-between; gap: 12px; }
 /* Op een breed scherm zou anders alleen de lucht te zien zijn. */
 @media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; } }
 @media (prefers-reduced-motion: reduce) { .tegel, .titel, .arm, .lamp { transition: none; } }
+
+/* Meldingen van buurtgenoten */
+.melding { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #fff; }
+.melding[hidden] { display: none; }
+.melding svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
+button { font: inherit; color: #fff; cursor: pointer; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#meld { min-height: 44px; border: 1px solid rgb(255 255 255 / .35); border-radius: 22px; background: rgb(10 20 41 / .55); font-weight: 600; }
+#meld:disabled { color: rgb(255 255 255 / .8); border-color: transparent; cursor: default; }
+
+#blad { width: 100%; max-width: 480px; margin: auto auto 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; background: #14213a; color: #fff; }
+#blad::backdrop { background: rgb(0 0 0 / .5); }
+#blad h2 { font: 600 1.5rem/1.2 var(--serif); }
+#blad p { margin: 4px 0 0; color: rgb(255 255 255 / .75); }
+.kies { display: grid; grid-template-columns: 1fr 92px 104px; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; }
+.kies button { min-height: 48px; border: 1px solid rgb(255 255 255 / .28); border-radius: 16px; background: none; font-weight: 600; }
+.kies [aria-pressed="true"] { color: #0b1424; border-color: transparent; background: #78e6ad; }
+.kies [data-kies="dicht"][aria-pressed="true"] { background: #ff8578; }
+.kies small { display: block; font-size: .8125rem; font-weight: 400; color: rgb(255 255 255 / .75); }
+.acties { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 18px; }
+.acties button { min-height: 50px; border: 0; border-radius: 25px; background: rgb(255 255 255 / .12); font-weight: 600; }
+#verstuur { background: #fff; color: #0b1424; }
+#verstuur:disabled { opacity: .4; cursor: default; }
+
+.uitleg:empty { display: none; }
+
+@media (max-height: 600px) { main { padding-block: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom)); } .tegel { padding-block: 7px; } }
+#meld[hidden] { display: none; }

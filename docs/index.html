@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icoon-192.png">
 <link rel="apple-touch-icon" href="icoon-180.png">
-<link rel="stylesheet" href="stijl.css?v=8">
+<link rel="stylesheet" href="stijl.css?v=9">
 </head>
 <body>
 <div class="achtergrond" aria-hidden="true"></div>
@@ -47,6 +47,7 @@
         <span class="titel">…</span>
         <span class="uitleg">Even kijken</span>
         <span class="straks"></span>
+        <span class="melding" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="3.6" r="3.1"/><path d="M1 14a6 6 0 0 1 12 0z"/></svg><span></span></span>
       </span>
       <svg class="slagboom" viewBox="0 0 84 80" aria-hidden="true">
         <rect y="77" width="84" height="3" rx="1.5" fill="#fff" opacity=".18"/>
@@ -64,6 +65,7 @@
         <span class="titel">…</span>
         <span class="uitleg">Even kijken</span>
         <span class="straks"></span>
+        <span class="melding" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="3.6" r="3.1"/><path d="M1 14a6 6 0 0 1 12 0z"/></svg><span></span></span>
       </span>
       <svg class="slagboom" viewBox="0 0 84 80" aria-hidden="true">
         <rect y="77" width="84" height="3" rx="1.5" fill="#fff" opacity=".18"/>
@@ -75,6 +77,7 @@
         <circle class="lamp" cx="12" cy="47" r="5"/>
       </svg>
     </a>
+    <button id="meld" hidden>Net langsgereden? Klopt het?</button>
   </div>
   <p id="grap" hidden>Vraag het voor de zekerheid in de <a href="https://chat.whatsapp.com/I3xq8j9y7n5KgUZoVriNLW?mode=gi_t">chatapp</a>.</p>
   <footer>
@@ -86,8 +89,17 @@
     </nav>
   </footer>
 </main>
+<dialog id="blad" aria-labelledby="bladtitel">
+  <h2 id="bladtitel">Klopt het?</h2>
+  <p>Meld alleen waar je zelf langsreed. Niet tijdens het rijden.</p>
+  <div class="kies" data-kant="krimpen" role="group" aria-label="Dijk naar Krimpen"><span>Naar Krimpen<small id="nu-krimpen"></small></span><button></button><button></button></div>
+  <div class="kies" data-kant="gouda" role="group" aria-label="Dijk naar Gouda"><span>Naar Gouda<small id="nu-gouda"></small></span><button></button><button></button></div>
+  <p id="mislukt" role="alert"></p>
+  <div class="acties"><button id="sluit">Annuleer</button><button id="verstuur">Meld</button></div>
+</dialog>
 <noscript><p class="geenscript">Zet JavaScript aan om te zien of de dijk open is.</p></noscript>
-<script src="dijk.js?v=8"></script>
-<script src="pagina.js?v=8"></script>
+<script src="dijk.js?v=9"></script>
+<script src="meldingen.js?v=9"></script>
+<script src="pagina.js?v=9"></script>
 </body>
 </html>
