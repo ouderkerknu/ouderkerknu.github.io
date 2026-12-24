@@ -75,6 +75,7 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .tegel { --kleur: #b8b8b8; --hoek: -28deg; }
 .tegel[data-stand="open"] { --kleur: #78e6ad; --hoek: -62deg; }
 .tegel[data-stand="deels"], .tegel[data-stand="twijfel"] { --kleur: #ffcc78; }
+.tegel[data-stand="mogelijk"] { --kleur: #ffcc78; --hoek: -45deg; }
 .tegel[data-stand="dicht"] { --kleur: #ff8578; --hoek: 0deg; }
 
 .slagboom { flex: none; width: 84px; height: 80px; overflow: visible; }

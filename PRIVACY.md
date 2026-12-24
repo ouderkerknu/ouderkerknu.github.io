@@ -12,6 +12,6 @@ We tellen per dag hoe vaak de webpagina is bezocht en hoeveel meldingen er zijn.
 
 Op de webpagina kun je melden of de dijk open of dicht is. Dat loopt via Cloudflare, dat daarbij je IP-adres ziet, ook als je alleen de meldingen bekijkt.
 
-- We bewaren de kant, "open" of "dicht" en de tijd. Dat wissen we na ongeveer 2 uur.
+- We bewaren de kant, "open" of "dicht", de tijd en een code die van je telefoon is afgeleid. Met die code telt elke telefoon één keer mee. Dat wissen we na ongeveer 2 uur.
 - Tegen misbruik bewaren we ongeveer een kwartier twee codes die van je telefoon en je IP-adres zijn afgeleid, met welke melding erbij hoort. Zo kun je die nog aanpassen. Je IP-adres zelf bewaren we niet.
 - Na je eerste melding bewaart je browser een willekeurig nummer en je laatste melding met de tijd op je eigen telefoon. Die wis je met de websitegegevens van je browser.

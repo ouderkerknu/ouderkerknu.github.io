@@ -8,7 +8,7 @@ const GEBIED = {
   bezoek: "https://ouderkerknu.buurtpreventiepolderpark.workers.dev/bezoek",
   routes: ["krimpen", "gouda"],
 };
-const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", onbekend: "Onbekend" };
+const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", mogelijk: "Mogelijk open", onbekend: "Onbekend" };
 
 const KWARTIER = 15 * 60e3;
 
