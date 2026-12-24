@@ -111,7 +111,12 @@ const verwijstRe = /(deze dag|die dag|deze werkzaamheden|deze periode|die period
 const zijstraatRe = /(ijssellaan|breekade|geitenwei)/i;
 const busRe = /\b(bus|buslijn)\b/i;
 const openRe = /(openstelling|opengesteld|weer open|weer bereikbaar)/i;
+/** Open op bepaalde uren of dagen is geen openstelling: dan blijft de planning gelden. */
+const deelsOpenRe = /(\d{1,2}(?:[.:]\d{2})?(?: uur)? ?(?:-|–|tot|en) ?\d{1,2}(?:[.:]\d{2}| ?uur)|overdag|werktijden|werkdagen|weekend|spits|'s (?:ochtends|middags|avonds|nachts))/i;
+const overOpenRe = /(\bopen|bereikbaar|dicht|afgesloten)/i;
 const plekRe = /(\bbij\b|t\.?h\.?v|ter hoogte|\bnr\b|nummer)/i;
+
+const zinnenIn = lijst => lijst.flatMap(r => r.split(/(?<=[.!?]) /));
 
 /** berichten: [{ kant, createdAt, content }]. Alles wat niet met zekerheid te lezen is, komt in twijfel. */
 export function leesBerichten(berichten, nu = new Date()) {
@@ -121,7 +126,8 @@ export function leesBerichten(berichten, nu = new Date()) {
     const weg = wegIn(titel);
     const kanten = weg ? kantenVan(b.kant, weg, tekst) : [];
     return { kant: b.kant, op: new Date(b.createdAt), titel, tekst, body, weg, kanten,
-      opent: !!weg && openRe.test(titel) && !/(\bniet\b|\bgeen\b|vanaf|einde)/i.test(titel) && !leesDatum(titel, new Date(b.createdAt)),
+      opent: !!weg && openRe.test(titel) && !/(\bniet\b|\bgeen\b|vanaf|einde)/i.test(titel) && !leesDatum(titel, new Date(b.createdAt))
+        && !zinnenIn(r).some(z => deelsOpenRe.test(z) && overOpenRe.test(z)),
       sluit: !!weg && dichtRe.test(titel) && !nietDichtRe.test(titel) };
   }).filter(b => b.op <= nu).sort((a, b) => a.op - b.op);
 
@@ -130,7 +136,7 @@ export function leesBerichten(berichten, nu = new Date()) {
     return m ? [nl(Number(m[3]), maandNr(m[2]), Number(m[1]), 7)] : [];
   });
   const raakt = (kant, weg, b) => b.kanten.includes(kant) && (kant === "krimpen" || weg === b.weg || weg === "IJsseldijk" || weg === "dijk" || b.weg === "IJsseldijk");
-  const zinnenVan = b => b.body.flatMap(r => r.split(/(?<=[.!?]) /));
+  const zinnenVan = b => zinnenIn(b.body);
   /** Wanneer geldt de afsluiting uit dit bericht? Null als er geen datum staat. */
   const wanneerVan = b => {
     const inTitel = leesDatum(b.titel, b.op);
@@ -245,6 +251,9 @@ function eindInTekst(tekst, van) {
 }
 
 /** Afsluitingen op de kaart van bereikbaarheidkijk.nl. Die loopt soms achter, dus alleen is hij niet genoeg voor "dicht". */
+/** "In ieder geval tot": de kaart noemt alleen een ondergrens. */
+const openEindRe = /(?:in (?:ieder|elk) geval|voorlopig|minimaal|minstens) (?:nog )?(?:t\/m|tot)/i;
+
 export function leesKaart(kaart, nu = new Date()) {
   if (!kaart?.features?.length) throw new Error("KIJK-kaart is leeg");
   return kaart.features.flatMap(f => {
@@ -254,10 +263,30 @@ export function leesKaart(kaart, nu = new Date()) {
     const van = new Date(p.beginDate + "Z"), veld = new Date(p.endDate + "Z"), genoemd = eindInTekst(tekst, van);
     // Het datumveld loopt soms achter op de tekst. Dan geldt de laatste datum.
     const tot = genoemd > veld ? genoemd : veld;
-    if (!weg || !/afsluiting|afgesloten/i.test(`${p.type} ${tekst}`) || !(tot > nu)) return [];
+    const openEinde = openEindRe.test(tekst);
+    if (!weg || !/afsluiting|afgesloten/i.test(`${p.type} ${tekst}`) || !(tot > nu || openEinde)) return [];
     if (!(lat > 51.915 && lat < 52.01 && lon > 4.6 && lon < 4.7)) return [];
-    return [{ kant: lat < 51.932 ? "krimpen" : "gouda", weg, perioden: [[iso(van), iso(tot)]] }];
+    return [{ kant: lat < 51.932 ? "krimpen" : "gouda", weg, perioden: [[iso(van), iso(tot)]], ...(openEinde && { openEinde: `${p.poiId} ${p.endDate}` }) }];
   });
+}
+
+/**
+ * Een kaartafsluiting met open einde blijft gelden tot KIJK de kaart bijwerkt, of tot een afsluiting begint
+ * waarvan een andere bron voor dezelfde weg de tijden geeft. Dat begin onthouden we in `vervangen`,
+ * zodat de twijfel niet terugkomt als die planning weer afloopt.
+ */
+export function rekKaart(kaart, sluitingen, eerder = {}, nu = new Date()) {
+  const vervangen = {};
+  const uit = kaart.flatMap(({ openEinde, ...m }) => {
+    if (!openEinde) return [m];
+    const [van, tot] = m.perioden[0];
+    const starts = sluitingen.filter(s => s.soort === "dicht" && s.kant === m.kant && s.weg === m.weg)
+      .map(s => s.sinds ?? s.perioden[0][0]).filter(s => s >= tot).sort();
+    const eind = eerder[openEinde] ?? starts[0] ?? iso(new Date(Math.max(new Date(tot), nu.getTime() + 14 * dag)));
+    if (eerder[openEinde] || starts[0] && new Date(eind) <= nu) vervangen[openEinde] = eind;
+    return new Date(eind) > nu ? [{ ...m, perioden: [[van, eind]] }] : [];
+  });
+  return { kaart: uit, vervangen };
 }
 
 /**

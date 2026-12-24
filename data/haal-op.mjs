@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { filterDijk } from "./filter.mjs";
-import { leesBerichten, leesKaart, projecten, verwerk } from "./kijk.mjs";
+import { leesBerichten, leesKaart, projecten, rekKaart, verwerk } from "./kijk.mjs";
 
 const bestand = new URL("./dijk.json", import.meta.url);
 const nu = new Date();
@@ -58,8 +58,9 @@ try {
 }
 
 const { openingen, sluitingen, twijfel } = berichten;
+const gerekt = rekKaart(kaart, [...ndw.meldingen, ...sluitingen], oud.vervangen, nu);
 const dicht = verwerk([...ndw.meldingen.map(m => ({ ...m, bron: "ndw" })), ...sluitingen], openingen);
-const opKaart = verwerk(kaart.map(m => ({ ...m, bron: "kaart" })), openingen);
+const opKaart = verwerk(gerekt.kaart.map(m => ({ ...m, bron: "kaart" })), openingen);
 // Een losse vermelding valt weg als NDW of een ander bericht voor diezelfde dagen de precieze tijden geeft.
 const precies = m => dicht.zeker.some(z => z.soort === "dicht" && z.kant === m.kant && z.weg === m.weg
   && z.perioden.some(p => m.perioden.some(q => q[0] <= p[0] && p[1] <= q[1])));
@@ -68,6 +69,8 @@ const resultaat = {
   bijgewerkt: ndw.bijgewerkt,
   bronnen,
   openingen,
+  // Alleen voor de volgende run; de app en de pagina gebruiken dit niet. Is de kaart onbereikbaar, dan bewaren we het.
+  vervangen: bronnen.kaart === nuTekst ? gerekt.vervangen : oud.vervangen ?? {},
   meldingen: dicht.zeker,
   twijfel: [...opKaart.zeker, ...kijkTwijfel, ...dicht.onzeker.map(m => ({ ...m, bron: "ndw" }))].filter(m => m.perioden.length),
 };
