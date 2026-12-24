@@ -82,19 +82,20 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .lamp { fill: var(--kleur); filter: drop-shadow(0 0 5px var(--kleur)); transition: fill .4s; }
 
 
-footer { display: grid; gap: 6px; margin-top: 12px; padding: 0 4px; font-size: .8125rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
-h2 { margin: 0; font: inherit; font-weight: 600; color: #fff; }
-nav { display: flex; gap: 8px; margin: 0 -4px; }
-nav a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border: 1px solid rgb(255 255 255 / .22); border-radius: 22px; background: rgb(10 20 41 / .55); font-weight: 600; color: #fff; text-decoration: none; white-space: nowrap; }
-footer div { display: flex; justify-content: space-between; gap: 12px; }
-@media (max-width: 389px) { nav { gap: 6px; } nav a { padding: 0 6px; font-size: .75rem; } }
+/* Bronnen als kleine tekstregel. De links zijn hoger dan ze lijken, zodat je ze makkelijk raakt. */
+footer { margin: 10px 0 -12px; text-align: center; font-size: .75rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+#bijgewerkt { display: block; min-height: 1.34em; }
+nav { display: flex; justify-content: center; align-items: center; margin-top: -8px; }
+h2 { margin: 0 2px 0 0; font: inherit; }
+nav a { display: flex; align-items: center; min-height: 44px; padding: 0 6px; color: inherit; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 359px) { h2 { display: none; } }
 .geenscript { position: fixed; inset: auto 0 0; margin: 0; padding: 16px; text-align: center; background: #000; }
 
 @media (min-width: 430px) { .smal { display: none; } }
 @media (max-width: 389px) { h1 { font-size: 1.75rem; } h1 span { font-size: 1.125rem; } }
 
 /* Lage telefoons: iets krapper, zodat alles in beeld blijft. */
-@media (max-height: 600px) { .tegels { gap: 8px; } .tegel { padding-block: 10px; } footer { margin-top: 7px; } }
+@media (max-height: 600px) { .tegels { gap: 8px; } .tegel { padding-block: 10px; } footer { margin-top: 6px; } }
 
 /* Op een breed scherm zou anders alleen de lucht te zien zijn. */
 @media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; } }
@@ -125,5 +126,5 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .uitleg:empty { display: none; }
 
-@media (max-height: 600px) { main { padding-block: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom)); } .tegel { padding-block: 7px; } }
+@media (max-height: 600px) { main { padding-block: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom)); } footer { margin-bottom: -6px; } .tegel { padding-block: 7px; } }
 #meld[hidden] { display: none; }
