@@ -9,6 +9,8 @@ const GEBIED = {
 };
 const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", onbekend: "Onbekend" };
 
+const KWARTIER = 15 * 60e3;
+
 let bestand = null;
 let geladen = false;
 let bezig = false;
@@ -19,25 +21,20 @@ function teken() {
   const nu = new Date();
   document.documentElement.dataset.dagdeel = dagdeel(nu);
   if (!geladen) return;
-  let bekend = false;
   for (const route of GEBIED.routes) {
     const tegel = document.getElementById(route);
     const status = metMeldingen(bepaal(route, bestand, nu), (meldingen ?? []).filter(m => m.kant === route), nu);
     tegel.dataset.stand = status.stand;
-    bekend ||= status.stand !== "onbekend";
     tegel.querySelector(".titel").textContent = TITELS[status.stand];
     tegel.querySelector(".uitleg").textContent = status.uitleg;
     tegel.querySelector(".straks").textContent = status.straks ?? "";
     tegel.querySelector(".melding").hidden = !status.melding;
     tegel.querySelector(".melding span").textContent = status.melding ?? "";
   }
-  document.getElementById("grap").hidden = !bekend;
   document.getElementById("bijgewerkt").textContent = bestand ? `Bijgewerkt ${bijgewerktTekst(bestand.bijgewerkt)}` : "";
-  const net = nu - bewaard("gemeld") < 15 * 60e3;
   const meld = document.getElementById("meld");
   meld.hidden = !meldingen;
-  meld.disabled = net;
-  meld.textContent = net ? "Bedankt voor je melding" : "Net langsgereden? Klopt het?";
+  meld.textContent = Object.keys(eigenMeldingen()).length ? "Bedankt! Nog iets melden?" : "Net langsgereden? Klopt het?";
   pasTitels();
 }
 
@@ -98,11 +95,25 @@ function bewaar(naam, waarde) { try { localStorage.setItem(naam, waarde); } catc
 
 const el = id => document.getElementById(id);
 
+/** Wat deze telefoon het laatste kwartier meldde, per kant. Dat is nog aan te passen. */
+function eigenMeldingen() {
+  let eigen;
+  try { eigen = JSON.parse(bewaard("eigen")) || {}; } catch { eigen = {}; }
+  return Object.fromEntries(Object.entries(eigen).filter(([, m]) => Date.now() - m.tijd < KWARTIER));
+}
+
+/** Alleen wat anders is dan de eigen melding. Een uitgezette keuze trekt de melding in (null). */
+function wijzigingen() {
+  const eigen = eigenMeldingen();
+  return Object.fromEntries(GEBIED.routes.map(kant => [kant, keuze[kant] ?? null]).filter(([kant, stand]) => stand !== (eigen[kant]?.stand ?? null)));
+}
+
 function tekenKeuze() {
+  const eigen = eigenMeldingen();
   for (const rij of document.querySelectorAll(".kies")) {
     const kant = rij.dataset.kant;
     const stand = el(kant).dataset.stand;
-    el(`nu-${kant}`).textContent = `Nu: ${TITELS[stand]}`;
+    el(`nu-${kant}`).textContent = eigen[kant] ? `Aanpassen tot ${tijd(new Date(eigen[kant].tijd + KWARTIER))}` : `Nu: ${TITELS[stand]}`;
     const knoppen = rij.querySelectorAll("button");
     antwoorden(stand).forEach(([waarde, tekst], i) => {
       knoppen[i].textContent = tekst;
@@ -110,28 +121,34 @@ function tekenKeuze() {
       knoppen[i].setAttribute("aria-pressed", keuze[kant] === waarde);
     });
   }
-  el("verstuur").disabled = !Object.keys(keuze).length;
+  el("verstuur").disabled = !Object.keys(wijzigingen()).length;
 }
 
 async function verstuur() {
+  const standen = wijzigingen();
   el("verstuur").disabled = true;
   el("mislukt").textContent = "";
   const telefoon = bewaard("telefoon") || crypto.randomUUID();
   bewaar("telefoon", telefoon);
   try {
     // Zonder Content-Type application/json hoeft de browser niet eerst toestemming te vragen.
-    meldingen = leesMeldingen(await haal(GEBIED.meldingen, { method: "POST", body: JSON.stringify({ telefoon, standen: keuze }) }));
-    bewaar("gemeld", Date.now());
+    meldingen = leesMeldingen(await haal(GEBIED.meldingen, { method: "POST", body: JSON.stringify({ telefoon, standen }) }));
+    const eigen = eigenMeldingen();
+    for (const [kant, stand] of Object.entries(standen)) {
+      if (stand) eigen[kant] = { stand, tijd: eigen[kant]?.tijd ?? Date.now() };
+      else delete eigen[kant];
+    }
+    bewaar("eigen", JSON.stringify(eigen));
     el("blad").close();
     teken();
   } catch (fout) {
     console.warn(fout);
-    el("mislukt").textContent = fout.status === 429 ? "Er is net al gemeld. Probeer het over een kwartier." : "Melden lukt nu niet. Probeer het later.";
+    el("mislukt").textContent = fout.status === 429 ? "Er is hier net al vaak gemeld. Probeer het later." : "Melden lukt nu niet. Probeer het later.";
     el("verstuur").disabled = false;
   }
 }
 
-el("meld").addEventListener("click", () => { keuze = {}; el("mislukt").textContent = ""; tekenKeuze(); el("blad").showModal(); });
+el("meld").addEventListener("click", () => { keuze = Object.fromEntries(Object.entries(eigenMeldingen()).map(([kant, m]) => [kant, m.stand])); el("mislukt").textContent = ""; tekenKeuze(); el("blad").showModal(); });
 el("sluit").addEventListener("click", () => el("blad").close());
 el("blad").addEventListener("click", e => { if (e.target === el("blad")) el("blad").close(); });
 el("verstuur").addEventListener("click", verstuur);

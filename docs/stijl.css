@@ -28,8 +28,8 @@ h1 { margin: 0; font: 600 2.125rem/1.2 var(--serif); text-shadow: 0 2px 8px rgb(
 h1 span { display: block; font-size: 1.25rem; font-weight: 400; font-style: italic; opacity: .85; }
 
 header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-/* De vraag die in elke buurtapp voorbijkomt. */
-header p { flex: none; margin: 5px 0 0; padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: rgb(255 255 255 / .9); color: #14213a; font-size: .8125rem; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
+/* De vraag die in elke buurtapp voorbijkomt. Opent de WhatsApp-groep. */
+header a { flex: none; text-decoration: none; margin: 5px 0 0; padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: rgb(255 255 255 / .9); color: #14213a; font-size: .8125rem; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
 
 /* De ruimte boven de tegels houdt het landschap zichtbaar. */
 .tegels { display: grid; gap: 10px; margin-top: auto; padding-top: 16px; }
@@ -61,7 +61,7 @@ header p { flex: none; margin: 5px 0 0; padding: 7px 12px; border-radius: 16px 1
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
-.tegel:active, nav a:active { transform: scale(.98); }
+.tegel:active, nav a:active, header a:active { transform: scale(.98); }
 a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .tekst { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -81,8 +81,6 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .arm { transform-box: view-box; transform-origin: 11.18px 50px; transform: rotate(var(--hoek)); transition: transform .9s cubic-bezier(.34, 1.35, .64, 1); filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
 .lamp { fill: var(--kleur); filter: drop-shadow(0 0 5px var(--kleur)); transition: fill .4s; }
 
-#grap { margin: 10px 0 0; text-align: center; font: italic 1rem/1.25 var(--serif); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
-#grap a { padding: 12px 6px; margin: -12px -6px; color: inherit; text-underline-offset: 3px; }
 
 footer { display: grid; gap: 6px; margin-top: 12px; padding: 0 4px; font-size: .8125rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 h2 { margin: 0; font: inherit; font-weight: 600; color: #fff; }
@@ -96,7 +94,7 @@ footer div { display: flex; justify-content: space-between; gap: 12px; }
 @media (max-width: 389px) { h1 { font-size: 1.75rem; } h1 span { font-size: 1.125rem; } }
 
 /* Lage telefoons: iets krapper, zodat alles in beeld blijft. */
-@media (max-height: 600px) { .tegels { gap: 8px; } .tegel { padding-block: 10px; } #grap { margin-top: 7px; } footer { margin-top: 7px; } }
+@media (max-height: 600px) { .tegels { gap: 8px; } .tegel { padding-block: 10px; } footer { margin-top: 7px; } }
 
 /* Op een breed scherm zou anders alleen de lucht te zien zijn. */
 @media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; } }
