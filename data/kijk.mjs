@@ -24,90 +24,172 @@ const regels = html => html
   .split("\n").map(r => r.replace(/\s+/g, " ").trim()).filter(Boolean);
 
 export function wegIn(tekst) {
-  if (/kattendijk/i.test(tekst)) return "Kattendijk";
+  if (/kattendijk|verdoold/i.test(tekst)) return "Kattendijk";
+  if (/dijk bij gouderak|dorpsstraat/i.test(tekst)) return "Dorpsstraat";
   if (/ijsseldijk[- ]noord|de nesse/i.test(tekst)) return "IJsseldijk-Noord";
-  if (/lageweg/i.test(tekst)) return "Lageweg";
-  if (/ijsseldijk|\bde dijk\b/i.test(tekst)) return "IJsseldijk";
+  if (/lageweg(?! ?\()/i.test(tekst)) return "Lageweg";
+  if (/ijsseldijk(?!en)|\bde dijk\b/i.test(tekst)) return "IJsseldijk";
   return null;
 }
 
-/** "24, 25 en 26 november" en "vanaf 4 januari 2027" worden dagen. Zonder jaar telt de eerstvolgende keer. */
-function dagenIn(tekst, na) {
-  const uit = [];
-  for (const m of tekst.matchAll(new RegExp(`((?:\\d{1,2}(?:, | en | t/m | tot en met ))*\\d{1,2}) (${maandRe})(?: (\\d{4}))?`, "gi"))) {
-    const maand = maanden.indexOf(m[2].toLowerCase());
-    const nrs = m[1].match(/\d+/g).map(Number);
-    const reeks = /t\/m|tot en met/.test(m[1]) ? Array.from({ length: Math.max(0, nrs.at(-1) - nrs[0]) + 1 }, (_, i) => nrs[0] + i) : nrs;
-    for (const nr of reeks) {
-      let jaar = Number(m[3] ?? na.getFullYear());
-      if (!m[3] && nl(jaar, maand, nr) < na.getTime() - 30 * dag) jaar++;
-      uit.push([jaar, maand, nr]);
-    }
+/** Aan welke kant van Ouderkerk ligt het? Bij twijfel allebei. */
+function kantenVan(kant, weg, tekst) {
+  if (kant) return [kant];
+  if (weg !== "IJsseldijk") return ["gouda"];
+  if (/omloop|abelenlaan|groenendaal|breekade|aquamarijn/i.test(tekst)) return ["krimpen"];
+  if (/lageweg|ijssellaan|gouderak|heuvelman/i.test(tekst)) return ["gouda"];
+  return ["krimpen", "gouda"];
+}
+
+const dagNaam = "(?:(?:maan|dins|woens|donder|vrij|zater|zon)dag )?";
+const datumRe = `(\\d{1,2})(?: (${maandRe}))?(?: (\\d{4}))?`;
+const lijstRe = new RegExp(`\\b((?:\\d{1,2}(?:, ${dagNaam}| en ${dagNaam}))+\\d{1,2}) (${maandRe})(?: (\\d{4}))?`, "i");
+const reeksRe = new RegExp(`\\b${datumRe} (?:t/m|tot en met|tot|-|–) ${dagNaam}(\\d{1,2}) (${maandRe})(?: (\\d{4}))?`, "i");
+const losRe = new RegExp(`\\b(\\d{1,2}) (${maandRe})(?: (\\d{4}))?`, "i");
+const eindRe = new RegExp(`\\b(?:t/m|tot en met|tot) ${dagNaam}(?:(\\d{1,2}) |(begin|half|medio|eind) )(${maandRe})(?: (\\d{4}))?`, "i");
+
+const maandNr = m => maanden.indexOf(m.toLowerCase());
+/** Zonder jaar telt de eerstvolgende keer dat de datum voorkomt. */
+function datum(nr, maand, jaar, na) {
+  if (jaar) return [Number(jaar), maand, Number(nr)];
+  const j = na.getFullYear();
+  return [nl(j, maand, Number(nr)) < na.getTime() - 60 * dag ? j + 1 : j, maand, Number(nr)];
+}
+
+/** Geeft { dagen } of { van, tot } (tot en met), of null als er geen datum staat. */
+function leesDatum(tekst, na) {
+  const r = tekst.match(reeksRe);
+  if (r) {
+    const tot = datum(r[4], maandNr(r[5]), r[6], na);
+    const van = datum(r[1], maandNr(r[2] ?? r[5]), r[3], na);
+    if (nl(...van) > nl(...tot)) tot[0]++;
+    return { van, tot };
   }
-  return uit;
+  const l = tekst.match(lijstRe);
+  if (l) return { dagen: l[1].match(/\d+/g).map(n => datum(n, maandNr(l[2]), l[3], na)) };
+  const e = tekst.match(losRe);
+  if (!e) return null;
+  const d = datum(e[1], maandNr(e[2]), e[3], na);
+  return new RegExp(`vanaf ${dagNaam}${e[1]} ${e[2]}`, "i").test(tekst) ? { van: d, tot: null } : { dagen: [d] };
+}
+
+function leesEind(tekst, start, na) {
+  for (const m of tekst.matchAll(new RegExp(eindRe, "gi"))) {
+    const maand = maandNr(m[3]);
+    const nr = m[1] ?? { begin: 7, half: 15, medio: 15, eind: 28 }[m[2].toLowerCase()];
+    const d = datum(nr, maand, m[4], na);
+    if (nl(...d) >= start) return d;
+  }
+  return null;
 }
 
 const urenIn = tekst => {
   const m = tekst.match(/(\d{1,2})[.:](\d{2})(?: uur)? ?(?:-|–|tot|en) ?(\d{1,2})[.:](\d{2})/);
   return m ? m.slice(1).map(Number) : null;
 };
+const uur = (d, u, m) => nl(d[0], d[1], d[2], u, m);
+const erna = d => nl(d[0], d[1], d[2] + 1);
 
-/** berichten: [{ kant, createdAt, content }] */
+function maakPerioden(wanneer, uren) {
+  if (wanneer.dagen) return wanneer.dagen.map(d => uren ? [uur(d, uren[0], uren[1]), uur(d, uren[2], uren[3])] : [nl(...d), erna(d)]);
+  if (!uren) return [[nl(...wanneer.van), erna(wanneer.tot)]];
+  const uit = [];
+  for (let t = Date.UTC(...wanneer.van); t <= Date.UTC(...wanneer.tot); t += dag) {
+    const x = new Date(t), d = [x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate()];
+    if (x.getUTCDay() % 6) uit.push([uur(d, uren[0], uren[1]), uur(d, uren[2], uren[3])]);
+  }
+  return uit;
+}
+
+const dichtRe = /(afgesloten|afsluiting|weer dicht|gestremd|einde.{0,20}openstelling)/i;
+const nietDichtRe = /(\bniet afgesloten|\bgeen\b.{0,25}afsluiting|gaat niet door|gaan niet door|opgeheven|beëindigd|verlichting|\bwater\b|drinkwater|waterleiding|\bbus\b|buslijn|fietsverkeer|gedeeltelijke? af|halve|parkeerplaats)/i;
+const openRe = /(openstelling|opengesteld|weer open|weer bereikbaar)/i;
+const plekRe = /(\bbij\b|t\.?h\.?v|ter hoogte|\bnr\b|nummer)/i;
+
+/** berichten: [{ kant, createdAt, content }]. Alles wat niet met zekerheid te lezen is, komt in twijfel. */
 export function leesBerichten(berichten, nu = new Date()) {
   const lijst = berichten.map(b => {
-    const r = regels(b.content);
-    const titel = r.find(x => !/^herhaling bericht:?$/i.test(x)) ?? "";
-    return { kant: b.kant, op: new Date(b.createdAt), titel, tekst: r.join(" "), weg: wegIn(titel) };
+    const r = regels(b.content).filter(x => !/^herhaling( bericht)?:?$/i.test(x));
+    const titel = r[0] ?? "", tekst = r.join(" "), body = r.slice(1);
+    const weg = wegIn(titel);
+    const kanten = weg ? kantenVan(b.kant, weg, tekst) : [];
+    return { kant: b.kant, op: new Date(b.createdAt), titel, tekst, body, weg, kanten,
+      opent: !!weg && openRe.test(titel) && !/(\bniet\b|\bgeen\b|vanaf|einde)/i.test(titel) && !leesDatum(titel, new Date(b.createdAt)),
+      sluit: !!weg && dichtRe.test(titel) && !nietDichtRe.test(titel) };
   }).filter(b => b.op <= nu).sort((a, b) => a.op - b.op);
 
   const hervattingen = lijst.flatMap(b => {
     const m = b.tekst.match(new RegExp(`(\\d{1,2}) (${maandRe}) (\\d{4}) worden de werkzaamheden hervat`, "i"));
-    return m ? [nl(Number(m[3]), maanden.indexOf(m[2].toLowerCase()), Number(m[1]), 7)] : [];
+    return m ? [nl(Number(m[3]), maandNr(m[2]), Number(m[1]), 7)] : [];
   });
+  const raakt = (kant, weg, b) => b.kanten.includes(kant) && (kant === "krimpen" || weg === b.weg || weg === "IJsseldijk" || b.weg === "IJsseldijk");
 
-  const kantVan = b => b.kant ?? (b.weg && b.weg !== "IJsseldijk" ? "gouda" : null);
-  const zelfde = (a, b) => kantVan(a) === kantVan(b) && (kantVan(a) === "krimpen" || a.weg === b.weg || a.weg === "IJsseldijk" || b.weg === "IJsseldijk");
-  const opent = b => b.weg && kantVan(b) && /(openstelling|opengesteld|weer open)/i.test(b.titel)
-    && !/(\bniet\b|\bgeen\b|vanaf|einde)/i.test(b.titel) && !dagenIn(b.titel, b.op).length;
-  const sluit = b => b.weg && kantVan(b) && /(afgesloten|afsluiting|weer dicht|einde.{0,20}openstelling)/i.test(b.titel)
-    && !/(\bgeen\b|opgeheven|beëindigd|verlichting|water|\bbus\b|fietsverkeer)/i.test(b.titel);
+  const openingen = [], sluitingen = [], twijfel = [];
+  const voegToe = (doel, b, kant, weg, perioden) => {
+    // Een later "weer open" beëindigt wat dan al dicht was.
+    const open = lijst.find(c => c.op > b.op && c.opent && raakt(kant, weg, c))?.op;
+    const over = perioden
+      .map(([van, tot]) => open && van <= open && open < tot ? [van, open] : [van, tot])
+      .filter(([van, tot]) => tot > nu && tot > van).map(p => p.map(iso));
+    if (over.length) doel.push({ kant, weg, soort: "dicht", bron: "kijk", perioden: over });
+  };
 
-  const openingen = [], sluitingen = [];
   for (const b of lijst) {
-    if (opent(b)) {
-      const einden = [b.op.getTime() + 14 * dag, ...hervattingen.filter(h => h > b.op)];
-      const later = lijst.find(c => c.op > b.op && sluit(c) && zelfde(b, c) && !dagenIn(c.titel, c.op).length);
-      if (later) einden.push(later.op);
-      const tot = new Date(Math.min(...einden));
-      if (tot > nu) openingen.push({ kant: kantVan(b), weg: b.weg, van: iso(b.op), tot: iso(tot) });
-    } else if (sluit(b)) {
-      const zin = b.tekst.split(/(?<=[.!?]) /).find(z => /afgesloten/i.test(z) && urenIn(z)) ?? "";
-      const uren = urenIn(b.titel) ?? urenIn(zin);
-      let dagen = dagenIn(b.titel, b.op);
-      const doorlopend = !dagen.length || /vanaf/i.test(b.titel);
-      const opgeheven = lijst.find(c => c.op > b.op && opent(c) && zelfde(b, c))?.op;
-      let perioden = [];
-
-      if (doorlopend) {
-        const start = dagen.length ? nl(...dagen[0]) : b.op;
-        const totEnMet = [...b.tekst.matchAll(new RegExp(`(?:tot en met|t/m) (?:\\w+dag )?(\\d{1,2} (?:${maandRe})(?: \\d{4})?)`, "gi"))]
-          .flatMap(m => dagenIn(m[1], b.op)).map(([j, m, d]) => nl(j, m, d + 1)).filter(d => d > start);
-        const eind = totEnMet.length ? new Date(Math.max(...totEnMet)) : new Date(start.getTime() + 14 * dag);
-        if (uren) {
-          for (let t = start.getTime() + 12 * 36e5; t < eind; t += dag) {
-            const [j, m, d, w] = [new Date(t).getUTCFullYear(), new Date(t).getUTCMonth(), new Date(t).getUTCDate(), new Date(t).getUTCDay()];
-            if (w % 6) perioden.push([nl(j, m, d, uren[0], uren[1]), nl(j, m, d, uren[2], uren[3])]);
-          }
-        } else perioden = [[start, eind]];
-      } else {
-        perioden = dagen.map(([j, m, d]) => uren ? [nl(j, m, d, uren[0], uren[1]), nl(j, m, d, uren[2], uren[3])] : [nl(j, m, d), nl(j, m, d + 1)]);
+    for (const kant of b.kanten) {
+      if (b.opent) {
+        const einden = [b.op.getTime() + 14 * dag, ...hervattingen.filter(h => h > b.op)];
+        const later = lijst.find(c => c.op > b.op && c.sluit && raakt(kant, b.weg, c) && !leesDatum(c.titel, c.op));
+        if (later) einden.push(later.op);
+        const tot = new Date(Math.min(...einden));
+        if (tot > nu) openingen.push({ kant, weg: b.weg, van: iso(b.op), tot: iso(tot), zeker: b.kanten.length === 1 && !plekRe.test(b.titel) });
+        continue;
       }
-      if (opgeheven) perioden = perioden.filter(([van]) => van > opgeheven || van.getTime() > b.op.getTime() + 2 * dag);
-      perioden = perioden.filter(([van, tot]) => tot > nu && tot > van).map(p => p.map(iso));
-      if (perioden.length) sluitingen.push({ kant: kantVan(b), weg: b.weg, soort: "dicht", bron: "kijk", perioden });
+      if (!b.sluit) continue;
+
+      const zinnen = b.body.flatMap(r => r.split(/(?<=[.!?]) /));
+      const uren = urenIn(b.titel) ?? urenIn(zinnen.find(z => dichtRe.test(z) && urenIn(z)) ?? "");
+      const doel = b.kanten.length === 1 ? sluitingen : twijfel;
+      let wanneer = leesDatum(b.titel, b.op);
+      if (!wanneer) {
+        const zin = zinnen.find(z => leesDatum(z, b.op));
+        const d = zin && leesDatum(zin, b.op);
+        if (d) wanneer = d.dagen && !dichtRe.test(zin) ? { van: d.dagen[0], tot: null } : d;
+      }
+      if (/(diverse|meerdere|verschillende|toelichting)/i.test(b.titel)) {
+        voegToe(twijfel, b, kant, b.weg, [[b.op, new Date(b.op.getTime() + 7 * dag)]]);
+      } else if (!wanneer) {
+        // Zonder datum is het nu: een dag zeker, daarna onzeker.
+        const morgen = new Date(b.op.getTime() + dag);
+        voegToe(doel, b, kant, b.weg, [[b.op, morgen]]);
+        voegToe(twijfel, b, kant, b.weg, [[morgen, new Date(b.op.getTime() + 7 * dag)]]);
+      } else if (wanneer.van && !wanneer.tot) {
+        const start = nl(...wanneer.van);
+        const eind = leesEind(b.tekst, start, b.op);
+        const los = new Date(start.getTime() + 14 * dag);
+        const totDag = eind ?? [los.getFullYear(), los.getMonth(), los.getDate()];
+        voegToe(doel, b, kant, b.weg, maakPerioden({ van: wanneer.van, tot: totDag }, uren));
+        // Geen einddatum genoemd: na twee weken onzeker, tot een nieuw bericht over dezelfde weg.
+        const opvolger = lijst.find(c => c.op > b.op && (c.sluit || c.opent) && raakt(kant, b.weg, c))?.op;
+        if (!eind) voegToe(twijfel, b, kant, b.weg, [[los, opvolger && opvolger > los ? opvolger : new Date(start.getTime() + 90 * dag)]]);
+      } else {
+        voegToe(doel, b, kant, b.weg, maakPerioden(wanneer, uren));
+      }
+    }
+
+    // Staat de afsluiting alleen in de tekst, dan is dat reden voor twijfel.
+    if (!b.sluit && !b.opent) {
+      const titelDatum = leesDatum(b.titel, b.op);
+      for (const zin of b.body.flatMap(r => r.split(/(?<=[.!?]) /))) {
+        const weg = wegIn(zin) ?? b.weg;
+        if (!weg || !dichtRe.test(zin) || nietDichtRe.test(zin)) continue;
+        const d = leesDatum(zin, b.op) ?? (/deze dag/i.test(zin) ? titelDatum : null);
+        if (!d) continue;
+        const wanneer = d.van && !d.tot ? { van: d.van, tot: leesEind(zin, nl(...d.van), b.op) ?? d.van } : d;
+        for (const kant of kantenVan(b.kant, weg, b.tekst)) voegToe(twijfel, b, kant, weg, maakPerioden(wanneer, urenIn(zin)));
+      }
     }
   }
-  return { openingen, sluitingen };
+  return { openingen, sluitingen, twijfel };
 }
 
 /** Afsluitingen op de kaart van bereikbaarheidkijk.nl. Die loopt soms achter, dus alleen is hij niet genoeg voor "dicht". */
@@ -124,14 +206,23 @@ export function leesKaart(kaart, nu = new Date()) {
   });
 }
 
-/** Haalt een openstelling uit afsluitingen die op dat moment al liepen. Latere afsluitingen blijven staan. */
+/**
+ * Een openstelling haalt afsluitingen weg die op dat moment al liepen. Latere afsluitingen blijven staan.
+ * Gaat het bericht maar over één plek, dan wordt een NDW-afsluiting op die weg onzeker in plaats van open.
+ */
 export function verwerk(meldingen, openingen) {
-  return meldingen.map(m => {
-    if (m.soort === "hinder") return m;
+  const zeker = [], onzeker = [];
+  for (const m of meldingen) {
+    if (m.soort === "hinder") { zeker.push(m); continue; }
     let perioden = m.perioden;
     for (const o of openingen.filter(o => o.kant === m.kant && (o.kant === "krimpen" || o.weg === m.weg || o.weg === "IJsseldijk"))) {
-      perioden = perioden.flatMap(([van, tot]) => van <= o.van && o.van < tot ? (o.tot < tot ? [[o.tot, tot]] : []) : [[van, tot]]);
+      perioden = perioden.flatMap(([van, tot]) => {
+        if (!(van <= o.van && o.van < tot)) return [[van, tot]];
+        if (!o.zeker) onzeker.push({ kant: m.kant, weg: m.weg, perioden: [[o.van, o.tot < tot ? o.tot : tot]] });
+        return o.tot < tot ? [[o.tot, tot]] : [];
+      });
     }
-    return { ...m, perioden };
-  }).filter(m => m.perioden.length);
+    if (perioden.length) zeker.push({ ...m, perioden });
+  }
+  return { zeker, onzeker };
 }

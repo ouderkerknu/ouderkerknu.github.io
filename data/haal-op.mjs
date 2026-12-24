@@ -45,6 +45,7 @@ try {
   console.log(`::warning::${fout.message}`);
   berichten = {
     openingen: (oud.openingen ?? []).filter(o => new Date(o.tot) > nu),
+    twijfel: (oud.twijfel ?? []).filter(m => m.bron === "kijk").map(m => ({ ...m, perioden: m.perioden.filter(geldig) })),
     sluitingen: (oud.meldingen ?? []).filter(m => m.bron === "kijk").map(m => ({ ...m, perioden: m.perioden.filter(geldig) })),
   };
 }
@@ -53,16 +54,18 @@ try {
   bronnen.kaart = nuTekst;
 } catch (fout) {
   console.log(`::warning::${fout.message}`);
-  kaart = (oud.twijfel ?? []).map(m => ({ ...m, perioden: m.perioden.filter(geldig) }));
+  kaart = (oud.twijfel ?? []).filter(m => m.bron === "kaart").map(m => ({ ...m, perioden: m.perioden.filter(geldig) }));
 }
 
-const { openingen, sluitingen } = berichten;
+const { openingen, sluitingen, twijfel } = berichten;
+const dicht = verwerk([...ndw.meldingen.map(m => ({ ...m, bron: "ndw" })), ...sluitingen], openingen);
+const opKaart = verwerk(kaart.map(m => ({ ...m, bron: "kaart" })), openingen);
 const resultaat = {
   bijgewerkt: ndw.bijgewerkt,
   bronnen,
   openingen,
-  meldingen: verwerk([...ndw.meldingen.map(m => ({ ...m, bron: "ndw" })), ...sluitingen], openingen),
-  twijfel: verwerk(kaart, openingen),
+  meldingen: dicht.zeker,
+  twijfel: [...opKaart.zeker, ...twijfel, ...dicht.onzeker.map(m => ({ ...m, bron: "ndw" }))].filter(m => m.perioden.length),
 };
 await writeFile(bestand, JSON.stringify(resultaat, null, 1) + "\n");
 console.log(`${resultaat.meldingen.length} meldingen, ${openingen.length} openstellingen, ${resultaat.twijfel.length} twijfelgevallen`);
