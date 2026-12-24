@@ -125,13 +125,13 @@ export function leesBerichten(berichten, nu = new Date()) {
   const raakt = (kant, weg, b) => b.kanten.includes(kant) && (kant === "krimpen" || weg === b.weg || weg === "IJsseldijk" || b.weg === "IJsseldijk");
 
   const openingen = [], sluitingen = [], twijfel = [];
-  const voegToe = (doel, b, kant, weg, perioden) => {
+  const voegToe = (doel, b, kant, weg, perioden, extra = {}) => {
     // Een later "weer open" beëindigt wat dan al dicht was.
     const open = lijst.find(c => c.op > b.op && c.opent && raakt(kant, weg, c))?.op;
     const over = perioden
       .map(([van, tot]) => open && van <= open && open < tot ? [van, open] : [van, tot])
       .filter(([van, tot]) => tot > nu && tot > van).map(p => p.map(iso));
-    if (over.length) doel.push({ kant, weg, soort: "dicht", bron: "kijk", perioden: over });
+    if (over.length) doel.push({ kant, weg, soort: "dicht", bron: "kijk", perioden: over, ...extra });
   };
 
   for (const b of lijst) {
@@ -173,6 +173,11 @@ export function leesBerichten(berichten, nu = new Date()) {
         if (!eind) voegToe(twijfel, b, kant, b.weg, [[los, opvolger && opvolger > los ? opvolger : new Date(start.getTime() + 90 * dag)]]);
       } else {
         voegToe(doel, b, kant, b.weg, maakPerioden(wanneer, uren));
+        if (/weekend/i.test(b.titel) && wanneer.dagen) {
+          // "Komend weekend": onzeker tot maandagochtend.
+          const d = wanneer.dagen[0], naarMaandag = (8 - new Date(Date.UTC(...d)).getUTCDay()) % 7 || 7;
+          voegToe(twijfel, b, kant, b.weg, [[nl(...d), nl(d[0], d[1], d[2] + naarMaandag, 7)]]);
+        }
       }
     }
 
@@ -185,7 +190,7 @@ export function leesBerichten(berichten, nu = new Date()) {
         const d = leesDatum(zin, b.op) ?? (/deze dag/i.test(zin) ? titelDatum : null);
         if (!d) continue;
         const wanneer = d.van && !d.tot ? { van: d.van, tot: leesEind(zin, nl(...d.van), b.op) ?? d.van } : d;
-        for (const kant of kantenVan(b.kant, weg, b.tekst)) voegToe(twijfel, b, kant, weg, maakPerioden(wanneer, urenIn(zin)));
+        for (const kant of kantenVan(b.kant, weg, b.tekst)) voegToe(twijfel, b, kant, weg, maakPerioden(wanneer, urenIn(zin)), { losGenoemd: true });
       }
     }
   }

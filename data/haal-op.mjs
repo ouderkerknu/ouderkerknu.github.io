@@ -35,7 +35,7 @@ async function haalBerichten() {
 
 const ndw = await haalNDW();
 
-// Valt een KIJK-bron uit, dan blijft de vorige informatie gelden. De app toont "Niet zeker" als dat een dag duurt.
+// Valt een KIJK-bron uit, dan blijft de vorige informatie gelden. De app toont "Niet zeker" als dat zes uur duurt.
 const bronnen = { berichten: oud.bronnen?.berichten ?? null, kaart: oud.bronnen?.kaart ?? null };
 let berichten, kaart;
 try {
@@ -60,12 +60,16 @@ try {
 const { openingen, sluitingen, twijfel } = berichten;
 const dicht = verwerk([...ndw.meldingen.map(m => ({ ...m, bron: "ndw" })), ...sluitingen], openingen);
 const opKaart = verwerk(kaart.map(m => ({ ...m, bron: "kaart" })), openingen);
+// Een losse vermelding valt weg als NDW of een ander bericht voor diezelfde dagen de precieze tijden geeft.
+const precies = m => dicht.zeker.some(z => z.soort === "dicht" && z.kant === m.kant && z.weg === m.weg
+  && z.perioden.some(p => m.perioden.some(q => q[0] <= p[0] && p[1] <= q[1])));
+const kijkTwijfel = twijfel.filter(m => !(m.losGenoemd && precies(m)));
 const resultaat = {
   bijgewerkt: ndw.bijgewerkt,
   bronnen,
   openingen,
   meldingen: dicht.zeker,
-  twijfel: [...opKaart.zeker, ...twijfel, ...dicht.onzeker.map(m => ({ ...m, bron: "ndw" }))].filter(m => m.perioden.length),
+  twijfel: [...opKaart.zeker, ...kijkTwijfel, ...dicht.onzeker.map(m => ({ ...m, bron: "ndw" }))].filter(m => m.perioden.length),
 };
 await writeFile(bestand, JSON.stringify(resultaat, null, 1) + "\n");
 console.log(`${resultaat.meldingen.length} meldingen, ${openingen.length} openstellingen, ${resultaat.twijfel.length} twijfelgevallen`);
