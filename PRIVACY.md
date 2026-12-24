@@ -1,8 +1,12 @@
 # Privacy
 
-Ouderkerk Nu heeft geen account, geen advertenties, geen statistieken en vraagt niet om je locatie.
+Ouderkerk Nu heeft geen account, geen advertenties en vraagt niet om je locatie.
 
 De app en de webpagina halen een openbaar bestand op bij GitHub. GitHub ziet daarbij je IP-adres, zoals bij elke website. Tik je op een tegel, dan opent de pagina van dijkproject KIJK op debouw.app of de kaart op bereikbaarheidkijk.nl. De knop "Bekijk kaart" opent ook die kaart. Op die websites geldt hun eigen privacybeleid.
+
+## Teller op de webpagina
+
+We tellen per dag hoe vaak de webpagina is bezocht en hoeveel meldingen er zijn. We bewaren alleen die twee getallen per dag, niets over jou of je telefoon. Je browser onthoudt op je eigen telefoon de datum van je laatste bezoek, zodat je per dag één keer meetelt. De teller loopt via Cloudflare, dat daarbij je IP-adres ziet. De app telt niets.
 
 ## Meldingen op de webpagina
 

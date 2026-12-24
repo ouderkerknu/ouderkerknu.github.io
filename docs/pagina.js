@@ -5,6 +5,7 @@ const GEBIED = {
   gegevens: "https://raw.githubusercontent.com/ouderkerknu/ouderkerknu.github.io/main/data/dijk.json",
   // Adres van de meldingendienst bij Cloudflare. Leeg: de pagina werkt zonder.
   meldingen: "https://ouderkerknu.buurtpreventiepolderpark.workers.dev/meldingen",
+  bezoek: "https://ouderkerknu.buurtpreventiepolderpark.workers.dev/bezoek",
   routes: ["krimpen", "gouda"],
 };
 const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", onbekend: "Onbekend" };
@@ -73,6 +74,7 @@ async function haalMeldingen() {
 
 async function ververs() {
   teken();
+  telBezoek();
   if (bezig) return;
   bezig = true;
   const metMensen = haalMeldingen();
@@ -92,6 +94,20 @@ async function ververs() {
 /** Opslag op de telefoon zelf. In een privévenster kan die ontbreken. */
 function bewaard(naam) { try { return localStorage.getItem(naam) ?? 0; } catch { return 0; } }
 function bewaar(naam, waarde) { try { localStorage.setItem(naam, waarde); } catch {} }
+
+/** Telt deze telefoon hooguit één keer per dag mee. Alleen het dagtotaal gaat omhoog; er gaat niets over de bezoeker mee. */
+async function telBezoek() {
+  const dag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+  if (!GEBIED.bezoek || document.hidden || bewaard("geteld") === dag) return;
+  bewaar("geteld", dag);
+  if (bewaard("geteld") !== dag) return; // Zonder opslag zou elk bezoek opnieuw meetellen.
+  try {
+    if (!(await fetch(GEBIED.bezoek, { method: "POST" })).ok) throw new Error("Tellen lukte niet");
+  } catch (fout) {
+    console.warn(fout);
+    bewaar("geteld", "");
+  }
+}
 
 const el = id => document.getElementById(id);
 
