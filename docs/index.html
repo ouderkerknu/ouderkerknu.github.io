@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Ouderkerk Nu</title>
+<meta name="description" content="Is de dijk naar Krimpen of Gouda open of dicht?">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1424">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ouderkerk Nu">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icoon-192.png">
+<link rel="apple-touch-icon" href="icoon-180.png">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div class="achtergrond" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="capsule"><rect x="6" y="46" width="74" height="8" rx="4"/></clipPath>
+    <linearGradient id="paal"><stop stop-color="#f5f5f5"/><stop offset="1" stop-color="#a8a8a8"/></linearGradient>
+  </defs>
+</svg>
+<main>
+  <h1>Ouderkerk <span>aan den IJssel</span></h1>
+  <div class="tegels" aria-live="polite">
+    <a class="tegel" id="krimpen" data-stand="laden" href="https://bereikbaarheidkijk.nl/">
+      <span class="tekst">
+        <span class="kant">Dijk naar Krimpen<svg class="pijl" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg></span>
+        <span class="titel">…</span>
+        <span class="uitleg">Even kijken</span>
+        <span class="straks"></span>
+      </span>
+      <svg class="slagboom" viewBox="0 0 84 80" aria-hidden="true">
+        <rect y="77" width="84" height="3" rx="1.5" fill="#fff" opacity=".18"/>
+        <g class="arm"><g clip-path="url(#capsule)">
+          <rect x="6" y="46" width="74" height="8" fill="#fff"/>
+          <path d="M18.33 46h12.34v8H18.33zM43 46h12.33v8H43zM67.67 46H80v8H67.67z" fill="#db403d"/>
+        </g></g>
+        <path d="M2 80V44a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v36z" fill="url(#paal)"/>
+        <circle class="lamp" cx="12" cy="47" r="5"/>
+      </svg>
+    </a>
+    <a class="tegel" id="gouda" data-stand="laden" href="https://bereikbaarheidkijk.nl/">
+      <span class="tekst">
+        <span class="kant">Dijk naar Gouda<svg class="pijl" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg></span>
+        <span class="titel">…</span>
+        <span class="uitleg">Even kijken</span>
+        <span class="straks"></span>
+      </span>
+      <svg class="slagboom" viewBox="0 0 84 80" aria-hidden="true">
+        <rect y="77" width="84" height="3" rx="1.5" fill="#fff" opacity=".18"/>
+        <g class="arm"><g clip-path="url(#capsule)">
+          <rect x="6" y="46" width="74" height="8" fill="#fff"/>
+          <path d="M18.33 46h12.34v8H18.33zM43 46h12.33v8H43zM67.67 46H80v8H67.67z" fill="#db403d"/>
+        </g></g>
+        <path d="M2 80V44a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v36z" fill="url(#paal)"/>
+        <circle class="lamp" cx="12" cy="47" r="5"/>
+      </svg>
+    </a>
+  </div>
+  <footer>
+    <div><h2>Bronnen</h2><span id="bijgewerkt"></span></div>
+    <nav aria-label="Bronnen">
+      <a href="https://melvin.ndw.nu/public">NDW-planning</a>
+      <a href="https://debouw.app/projects/dijkversterking-kijk-1">KIJK-berichten</a>
+      <a href="https://bereikbaarheidkijk.nl/">KIJK-kaart</a>
+    </nav>
+  </footer>
+</main>
+<noscript><p class="geenscript">Zet JavaScript aan om te zien of de dijk open is.</p></noscript>
+<script src="dijk.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
