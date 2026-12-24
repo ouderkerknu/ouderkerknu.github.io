@@ -75,6 +75,7 @@ async function haalMeldingen() {
 async function ververs() {
   teken();
   telBezoek();
+  laadNieuweVersie();
   if (bezig) return;
   bezig = true;
   const metMensen = haalMeldingen();
@@ -94,6 +95,22 @@ async function ververs() {
 /** Opslag op de telefoon zelf. In een privévenster kan die ontbreken. */
 function bewaard(naam) { try { return localStorage.getItem(naam) ?? 0; } catch { return 0; } }
 function bewaar(naam, waarde) { try { localStorage.setItem(naam, waarde); } catch {} }
+
+/** Een webapp op het beginscherm blijft in het geheugen staan. Is er een nieuwe versie van de pagina, dan laadt hij opnieuw. */
+async function laadNieuweVersie() {
+  const versie = tekst => tekst.match(/pagina\.js\?v=(\d+)/)?.[1];
+  try {
+    const antwoord = await fetch(location.pathname, { cache: "reload" });
+    const nieuw = antwoord.ok && versie(await antwoord.text());
+    if (!nieuw || !(nieuw > +versie(document.scripts[document.scripts.length - 1].src)) || el("blad").open) return;
+    // Per versie één poging, anders blijft hij laden als de telefoon toch de oude bewaart.
+    if (sessionStorage.getItem("versie") === nieuw) return;
+    sessionStorage.setItem("versie", nieuw);
+    location.replace(`${location.pathname}?v=${nieuw}`);
+  } catch (fout) {
+    console.warn(fout);
+  }
+}
 
 /** Telt deze telefoon hooguit één keer per dag mee. Alleen het dagtotaal gaat omhoog; er gaat niets over de bezoeker mee. */
 async function telBezoek() {
