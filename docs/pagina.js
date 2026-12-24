@@ -37,7 +37,7 @@ function pasTitels() {
   for (const titel of document.querySelectorAll(".titel")) {
     titel.style.fontSize = "";
     const schaal = titel.clientWidth / titel.scrollWidth;
-    if (schaal < 1) titel.style.fontSize = `${Math.max(0.6, schaal * 0.99) * 2.5}rem`;
+    if (schaal < 1) titel.style.fontSize = `${Math.max(0.6, schaal * 0.99) * 2.25}rem`;
   }
 }
 

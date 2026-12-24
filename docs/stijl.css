@@ -28,14 +28,14 @@ h1 { margin: 0; font: 600 2.125rem/1.2 var(--serif); text-shadow: 0 2px 8px rgb(
 h1 span { display: block; font-size: 1.25rem; font-weight: 400; font-style: italic; opacity: .85; }
 
 /* De ruimte boven de tegels houdt het landschap zichtbaar. */
-.tegels { display: grid; gap: 14px; margin-top: auto; padding-top: clamp(48px, 100svh - 505px, 100px); }
+.tegels { display: grid; gap: 10px; margin-top: auto; padding-top: 16px; }
 
 .tegel {
   position: relative;
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 20px;
+  padding: 15px 18px;
   border-radius: 26px;
   color: rgb(255 255 255 / .8);
   text-decoration: none;
@@ -60,10 +60,10 @@ h1 span { display: block; font-size: 1.25rem; font-weight: 400; font-style: ital
 .tegel:active, nav a:active { transform: scale(.98); }
 a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-.tekst { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.tekst { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .kant { display: flex; align-items: center; gap: 6px; }
 .pijl { width: 6px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.titel { overflow: hidden; white-space: nowrap; font: 600 2.5rem/1.2 var(--serif); color: var(--kleur); transition: color .4s; }
+.titel { overflow: hidden; white-space: nowrap; font: 600 2.25rem/1.15 var(--serif); color: var(--kleur); transition: color .4s; }
 .uitleg, .straks { text-wrap: balance; }
 .straks { font-weight: 600; color: #fff; }
 .straks:empty { display: none; }
@@ -77,13 +77,16 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .arm { transform-box: view-box; transform-origin: 11.18px 50px; transform: rotate(var(--hoek)); transition: transform .9s cubic-bezier(.34, 1.35, .64, 1); filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
 .lamp { fill: var(--kleur); filter: drop-shadow(0 0 5px var(--kleur)); transition: fill .4s; }
 
-footer { display: grid; gap: 8px; margin-top: 16px; padding: 0 4px; font-size: .8125rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+footer { display: grid; gap: 6px; margin-top: 12px; padding: 0 4px; font-size: .8125rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 h2 { margin: 0; font: inherit; font-weight: 600; color: #fff; }
-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 -4px; }
+nav { display: flex; gap: 8px; margin: 0 -4px; }
 nav a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border: 1px solid rgb(255 255 255 / .22); border-radius: 22px; background: rgb(10 20 41 / .55); font-weight: 600; color: #fff; text-decoration: none; white-space: nowrap; }
 footer div { display: flex; justify-content: space-between; gap: 12px; }
-@media (max-width: 374px) { nav { gap: 6px; } nav a { padding: 0 6px; font-size: .75rem; } }
+@media (max-width: 389px) { nav { gap: 6px; } nav a { padding: 0 6px; font-size: .75rem; } }
 .geenscript { position: fixed; inset: auto 0 0; margin: 0; padding: 16px; text-align: center; background: #000; }
+
+/* Op de kleinste telefoons past de naam op één regel. */
+@media (max-height: 600px) and (max-width: 480px) { h1 { font-size: 1.75rem; } h1 span { display: inline; font-size: 1.125rem; } }
 
 /* Op een breed scherm zou anders alleen de lucht te zien zijn. */
 @media (min-aspect-ratio: 3/4) { .achtergrond { background-position: center 27%; } }
