@@ -219,6 +219,31 @@ export function leesBerichten(berichten, nu = new Date()) {
   return { openingen, sluitingen, twijfel };
 }
 
+const totRe = "\\b(?:t/m|tot en met|tot)(?: aan)?(?: na)?(?: in)?(?: het| de)? ";
+const eindDatumRe = new RegExp(`${totRe}${dagNaam}(\\d{1,2})(?: (${maandRe})|[-/](\\d{1,2})(?!\\d))(?:[ /-](20\\d{2}))?(?!,? ?(?:min|uur|m\\b|meter|km|%))(?:,? (?:om )?(\\d{1,2})[.:](\\d{2}))?`, "gi");
+const eindMaandRe = new RegExp(`${totRe}(?:(begin|half|medio|eind)(?: van)? )?(${maandRe})(?: (20\\d{2}))?`, "gi");
+const eindJaarRe = new RegExp(`${totRe}(begin|voorjaar|half|medio|zomer|najaar|eind)(?: van)? (20\\d{2})`, "gi");
+/** Een ruwe aanduiding telt tot en met het eind van deze maand. */
+const ruweMaand = { begin: 3, voorjaar: 6, half: 7, medio: 7, zomer: 9, najaar: 12, eind: 12 };
+
+/** De laatste einddatum die in een kaarttekst staat, of null. */
+function eindInTekst(tekst, van) {
+  const einden = [];
+  for (const m of tekst.matchAll(eindDatumRe)) {
+    const maand = m[2] ? maandNr(m[2]) : Number(m[3]) - 1;
+    if (maand < 0 || maand > 11 || m[1] < 1 || m[1] > 31) continue;
+    const d = datum(m[1], maand, m[4], van);
+    einden.push(m[5] ? uur(d, Number(m[5]), Number(m[6])) : erna(d));
+  }
+  for (const m of tekst.matchAll(eindMaandRe)) {
+    const maand = maandNr(m[2]), nr = { begin: 7, half: 15, medio: 15 }[m[1]?.toLowerCase()] ?? 0;
+    const [jaar] = datum(nr || 28, maand, m[3], van);
+    einden.push(nr ? nl(jaar, maand, nr + 1) : nl(jaar, maand + 1, 1));
+  }
+  for (const m of tekst.matchAll(eindJaarRe)) einden.push(nl(Number(m[2]), ruweMaand[m[1].toLowerCase()], 1));
+  return einden.length ? new Date(Math.max(...einden)) : null;
+}
+
 /** Afsluitingen op de kaart van bereikbaarheidkijk.nl. Die loopt soms achter, dus alleen is hij niet genoeg voor "dicht". */
 export function leesKaart(kaart, nu = new Date()) {
   if (!kaart?.features?.length) throw new Error("KIJK-kaart is leeg");
@@ -226,7 +251,9 @@ export function leesKaart(kaart, nu = new Date()) {
     const p = f.properties, tekst = regels(p.description ?? "").join(" ");
     const [lon, lat] = f.geometry?.geometries?.[0]?.coordinates ?? f.geometry?.coordinates ?? [];
     const weg = wegIn(tekst) ?? wegIn(p.name ?? "");
-    const van = new Date(p.beginDate + "Z"), tot = new Date(p.endDate + "Z");
+    const van = new Date(p.beginDate + "Z"), veld = new Date(p.endDate + "Z"), genoemd = eindInTekst(tekst, van);
+    // Het datumveld loopt soms achter op de tekst. Dan geldt de laatste datum.
+    const tot = genoemd > veld ? genoemd : veld;
     if (!weg || !/afsluiting|afgesloten/i.test(`${p.type} ${tekst}`) || !(tot > nu)) return [];
     if (!(lat > 51.915 && lat < 52.01 && lon > 4.6 && lon < 4.7)) return [];
     return [{ kant: lat < 51.932 ? "krimpen" : "gouda", weg, perioden: [[iso(van), iso(tot)]] }];
