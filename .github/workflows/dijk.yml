@@ -1,17 +1,39 @@
 name: Dijk bijwerken
+# GitHub slaat geplande runs soms over. Daarom zet elke run zelf de volgende klaar.
+# Die wacht 30 minuten via de wachttijd van de omgeving "halfuur" (Settings > Environments).
+# Het schema hieronder is reserve: het start de reeks opnieuw als die ooit stopt.
 on:
   schedule:
     - cron: "11,41 * * * *"
   workflow_dispatch:
+    inputs:
+      wacht:
+        description: Eerst 30 minuten wachten
+        type: boolean
+        default: false
 permissions:
-  contents: write
-concurrency: dijk
+  contents: read
+concurrency: ${{ inputs.wacht && 'reeks' || github.run_id }}
 jobs:
+  wachten:
+    if: ${{ inputs.wacht }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: halfuur
+    steps:
+      - run: echo "Wachttijd voorbij"
   bijwerken:
+    needs: wachten
+    if: ${{ !cancelled() && needs.wachten.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency: dijk
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - run: node data/haal-op.mjs
       - name: Opslaan
         run: |
@@ -21,3 +43,23 @@ jobs:
           git commit -m "Dijk bijgewerkt"
           git pull --rebase
           git push
+  volgende:
+    needs: bijwerken
+    # Ook na een mislukte run, anders stopt de reeks.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Zet de volgende run klaar
+        run: |
+          for poging in 1 2 3 4 5; do
+            klaar=$(gh run list --workflow dijk.yml --status waiting --json databaseId --jq length) \
+              && { [ "$klaar" -gt 0 ] || gh workflow run dijk.yml --ref main -f wacht=true; } && exit 0
+            sleep 20
+          done
+          exit 1
