@@ -1,6 +1,6 @@
 name: Dijk bijwerken
 # GitHub slaat geplande runs soms over. Daarom zet elke run zelf de volgende klaar.
-# Die wacht 30 minuten via de wachttijd van de omgeving "halfuur" (Settings > Environments).
+# Die wacht 15 minuten via de wachttijd van de omgeving "halfuur" (Settings > Environments).
 # Het schema hieronder is reserve: het start de reeks opnieuw als die ooit stopt.
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       wacht:
-        description: Eerst 30 minuten wachten
+        description: Eerst 15 minuten wachten
         type: boolean
         default: false
 permissions:

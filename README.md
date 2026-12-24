@@ -8,7 +8,7 @@ Klopt er iets niet of heb je een vraag? Mail naar [buurtpreventiepolderpark@gmai
 
 ## Waar komen de gegevens vandaan?
 
-De app gebruikt de open data van NDW en de berichten en kaart van dijkproject KIJK. De gegevens worden ongeveer elk half uur bijgewerkt. Volg altijd de borden en aanwijzingen langs de weg.
+De app gebruikt de open data van NDW en de berichten en kaart van dijkproject KIJK. De gegevens worden ongeveer elk kwartier bijgewerkt. Volg altijd de borden en aanwijzingen langs de weg.
 
 Ouderkerk Nu is geen officiële app van KIJK, NDW of de gemeente.
 
