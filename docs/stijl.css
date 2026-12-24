@@ -109,6 +109,12 @@ nav a { display: flex; align-items: center; min-height: 44px; padding: 0 6px; co
 .melding { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #fff; }
 .melding[hidden] { display: none; }
 .melding svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
+/* Rechtsboven, naast de naam van de dijk. Zo wordt de tegel niet hoger en blijft het landschap zichtbaar. */
+@media (min-width: 360px) {
+  .melding { position: absolute; top: 15px; right: 18px; font-size: .8125rem; line-height: 1.25rem; }
+  .tegel:has(.melding:not([hidden])) .slagboom { align-self: flex-end; width: 74px; height: 70px; margin-left: 10px; }
+}
+@media (min-width: 360px) and (max-width: 389px) { .melding { font-size: .75rem; } .melding svg { display: none; } }
 button { font: inherit; color: #fff; cursor: pointer; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #meld { min-height: 44px; border: 1px solid rgb(255 255 255 / .35); border-radius: 22px; background: rgb(10 20 41 / .55); font-weight: 600; }
@@ -131,5 +137,5 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .uitleg:empty { display: none; }
 
-@media (max-height: 600px) { main { padding-block: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom)); } footer { margin-bottom: -6px; } .tegel { padding-block: 7px; } }
+@media (max-height: 600px) { main { padding-block: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom)); } footer { margin-bottom: -6px; } .tegel { padding-block: 7px; } .melding { top: 7px; } }
 #meld[hidden] { display: none; }
