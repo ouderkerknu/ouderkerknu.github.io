@@ -82,6 +82,7 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .lamp { fill: var(--kleur); filter: drop-shadow(0 0 5px var(--kleur)); transition: fill .4s; }
 
 #grap { margin: 10px 0 0; text-align: center; font: italic 1rem/1.25 var(--serif); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+#grap a { padding: 12px 6px; margin: -12px -6px; color: inherit; text-underline-offset: 3px; }
 
 footer { display: grid; gap: 6px; margin-top: 12px; padding: 0 4px; font-size: .8125rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 h2 { margin: 0; font: inherit; font-weight: 600; color: #fff; }
