@@ -25,14 +25,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icoon-192.png">
 <link rel="apple-touch-icon" href="icoon-180.png">
-<link rel="stylesheet" href="stijl.css?v=30">
+<link rel="stylesheet" href="stijl.css?v=31">
 </head>
 <body>
 <div class="achtergrond" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <clipPath id="boom"><rect x="20" y="32.5" width="66" height="7" rx="3.5"/></clipPath>
-    <linearGradient id="hout"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#b9b3a6"/></linearGradient>
+    <clipPath id="boom"><rect x="6" y="46" width="74" height="8" rx="4"/></clipPath>
+    <linearGradient id="paal"><stop stop-color="#f5f5f5"/><stop offset="1" stop-color="#a8a8a8"/></linearGradient>
     <linearGradient id="glans" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".28"/></linearGradient>
   </defs>
 </svg>
@@ -50,25 +50,20 @@
         <span class="straks"></span>
         <span class="melding" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="3.6" r="3.1"/><path d="M1 14a6 6 0 0 1 12 0z"/></svg><span></span></span>
       </span>
-      <svg class="slagboom" viewBox="0 0 90 80" aria-hidden="true">
-        <rect x="2" y="76" width="86" height="2.5" rx="1.25" fill="#fff" opacity=".2"/>
-        <path d="M81 76V46M77 41v1a4 4 0 0 0 8 0v-1" stroke="#d8d2c4" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <svg class="slagboom" viewBox="0 0 84 80" aria-hidden="true">
+        <rect y="77" width="84" height="3" rx="1.5" fill="#fff" opacity=".18"/>
         <g class="zweef"><g class="arm">
-          <path d="M2 28h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V30a2 2 0 0 1 2-2z" fill="#5a4636"/>
-          <path d="M0 33h14M0 38h14" stroke="#3d2f24"/>
-          <path d="M12 33h10v6H12z" fill="#d8d2c4"/>
           <g clip-path="url(#boom)">
-            <path d="M18 32h70v8H18z" fill="#fffaf0"/>
-            <path d="M30 32h12v8H30zM52 32h11v8H52zM74 32h12v8H74z" fill="#cf3a36"/>
-            <path d="M18 32h70v8H18z" fill="url(#glans)"/>
+            <path d="M6 46h74v8H6z" fill="#fff"/>
+            <path d="M27 46h11l-5 8H22zM47 46h11l-5 8H42zM67 46h14v8H62z" fill="#db403d"/>
+            <path d="M6 46h74v8H6z" fill="url(#glans)"/>
           </g>
-          <g class="bord"><path d="M56 39v5" stroke="#cfd5e0" stroke-width="1.5"/><circle cx="56" cy="53" r="9.5" fill="#fff"/><circle cx="56" cy="53" r="7.7" fill="#fff" stroke="#d63a36" stroke-width="3.4"/></g>
+          <g class="bord"><path d="M51 53v4" stroke="#cfd5e0" stroke-width="1.5"/><circle cx="51" cy="65" r="8.6" fill="#fff"/><circle cx="51" cy="65" r="7" fill="#fff" stroke="#d63a36" stroke-width="3.2"/></g>
         </g></g>
-        <path d="M12 76l5-50h6l5 50z" fill="url(#hout)"/>
-        <path d="M14.5 60h11" stroke="#8d8778" stroke-width="1.5"/>
-        <path d="M15 26h10l-5-7z" fill="#2c6b4f"/>
-        <circle cx="20" cy="36" r="5.5" fill="#273149"/>
-        <circle class="lamp" cx="20" cy="36" r="3.6"/>
+        <path d="M2 80V44a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v36z" fill="url(#paal)"/>
+        <path d="M8 62h8M8 66h8" stroke="#8a8f99" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="12" cy="47" r="7" fill="#1c2740"/>
+        <circle class="lamp" cx="12" cy="47" r="5"/>
       </svg>
     </a>
     <a class="tegel" id="gouda" data-stand="laden" href="https://debouw.app/projects/kijk-gouderak-lageweg">
@@ -79,25 +74,20 @@
         <span class="straks"></span>
         <span class="melding" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="3.6" r="3.1"/><path d="M1 14a6 6 0 0 1 12 0z"/></svg><span></span></span>
       </span>
-      <svg class="slagboom" viewBox="0 0 90 80" aria-hidden="true">
-        <rect x="2" y="76" width="86" height="2.5" rx="1.25" fill="#fff" opacity=".2"/>
-        <path d="M81 76V46M77 41v1a4 4 0 0 0 8 0v-1" stroke="#d8d2c4" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <svg class="slagboom" viewBox="0 0 84 80" aria-hidden="true">
+        <rect y="77" width="84" height="3" rx="1.5" fill="#fff" opacity=".18"/>
         <g class="zweef"><g class="arm">
-          <path d="M2 28h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V30a2 2 0 0 1 2-2z" fill="#5a4636"/>
-          <path d="M0 33h14M0 38h14" stroke="#3d2f24"/>
-          <path d="M12 33h10v6H12z" fill="#d8d2c4"/>
           <g clip-path="url(#boom)">
-            <path d="M18 32h70v8H18z" fill="#fffaf0"/>
-            <path d="M30 32h12v8H30zM52 32h11v8H52zM74 32h12v8H74z" fill="#cf3a36"/>
-            <path d="M18 32h70v8H18z" fill="url(#glans)"/>
+            <path d="M6 46h74v8H6z" fill="#fff"/>
+            <path d="M27 46h11l-5 8H22zM47 46h11l-5 8H42zM67 46h14v8H62z" fill="#db403d"/>
+            <path d="M6 46h74v8H6z" fill="url(#glans)"/>
           </g>
-          <g class="bord"><path d="M56 39v5" stroke="#cfd5e0" stroke-width="1.5"/><circle cx="56" cy="53" r="9.5" fill="#fff"/><circle cx="56" cy="53" r="7.7" fill="#fff" stroke="#d63a36" stroke-width="3.4"/></g>
+          <g class="bord"><path d="M51 53v4" stroke="#cfd5e0" stroke-width="1.5"/><circle cx="51" cy="65" r="8.6" fill="#fff"/><circle cx="51" cy="65" r="7" fill="#fff" stroke="#d63a36" stroke-width="3.2"/></g>
         </g></g>
-        <path d="M12 76l5-50h6l5 50z" fill="url(#hout)"/>
-        <path d="M14.5 60h11" stroke="#8d8778" stroke-width="1.5"/>
-        <path d="M15 26h10l-5-7z" fill="#2c6b4f"/>
-        <circle cx="20" cy="36" r="5.5" fill="#273149"/>
-        <circle class="lamp" cx="20" cy="36" r="3.6"/>
+        <path d="M2 80V44a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v36z" fill="url(#paal)"/>
+        <path d="M8 62h8M8 66h8" stroke="#8a8f99" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="12" cy="47" r="7" fill="#1c2740"/>
+        <circle class="lamp" cx="12" cy="47" r="5"/>
       </svg>
     </a>
     <div class="onder"><button id="meld" hidden>Net langsgereden? Klopt het?</button><button id="bel" hidden aria-label="Bericht bij wijziging"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6z"/><path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0"/></svg></button></div>
@@ -146,9 +136,9 @@
   <div class="acties een"><button id="infosluit">Klaar</button></div>
 </dialog>
 <noscript><p class="geenscript">Zet JavaScript aan om te zien of de dijk open is.</p></noscript>
-<script src="dijk.js?v=30"></script>
-<script src="meldingen.js?v=30"></script>
-<script src="berichten.js?v=30"></script>
-<script src="pagina.js?v=30"></script>
+<script src="dijk.js?v=31"></script>
+<script src="meldingen.js?v=31"></script>
+<script src="berichten.js?v=31"></script>
+<script src="pagina.js?v=31"></script>
 </body>
 </html>
