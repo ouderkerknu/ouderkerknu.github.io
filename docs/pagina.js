@@ -185,6 +185,9 @@ async function verstuur() {
 el("meld").addEventListener("click", () => { keuze = Object.fromEntries(Object.entries(eigenMeldingen()).map(([kant, m]) => [kant, m.stand])); el("mislukt").textContent = ""; tekenKeuze(); el("blad").showModal(); });
 el("sluit").addEventListener("click", () => el("blad").close());
 el("blad").addEventListener("click", e => { if (e.target === el("blad")) el("blad").close(); });
+el("info").addEventListener("click", () => el("infoblad").showModal());
+el("infosluit").addEventListener("click", () => el("infoblad").close());
+el("infoblad").addEventListener("click", e => { if (e.target === el("infoblad")) el("infoblad").close(); });
 el("verstuur").addEventListener("click", verstuur);
 for (const rij of document.querySelectorAll(".kies")) rij.addEventListener("click", e => {
   const knop = e.target.closest("button");

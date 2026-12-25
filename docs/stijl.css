@@ -85,7 +85,10 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* Bronnen als kleine tekstregel. De links zijn hoger dan ze lijken, zodat je ze makkelijk raakt. */
 footer { margin: 10px 0 -12px; text-align: center; font-size: .75rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
-#bijgewerkt { display: block; min-height: 1.34em; }
+.tijd { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 1.34em; }
+/* Klein om te zien, groter om te raken. */
+#info { position: relative; z-index: 1; width: 16px; height: 16px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: none; color: inherit; font: italic 600 .6875rem/1 var(--serif); }
+#info::after { content: ""; position: absolute; inset: -10px -14px -9px; }
 nav { display: flex; justify-content: center; align-items: center; margin-top: -8px; }
 h2 { margin: 0 2px 0 0; font: inherit; }
 nav a { display: flex; align-items: center; min-height: 44px; padding: 0 6px; color: inherit; text-underline-offset: 3px; white-space: nowrap; }
@@ -125,6 +128,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* De titel krijgt de focus bij het openen. Anders tekent Safari een rand om de eerste knop en lijkt die gekozen. */
 .blad h2 { font: 600 1.5rem/1.2 var(--serif); outline: none; }
 .blad p { margin: 4px 0 0; color: rgb(255 255 255 / .75); }
+#infoblad p + p { margin-top: 10px; }
 .kies { display: grid; grid-template-columns: 1fr 92px 104px; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; }
 .kies button { min-height: 48px; border: 1px solid rgb(255 255 255 / .28); border-radius: 16px; background: none; font-weight: 600; }
 .kies [aria-pressed="true"] { color: #0b1424; border-color: transparent; background: #78e6ad; }
