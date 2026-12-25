@@ -84,7 +84,7 @@ a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 
 /* Bronnen als kleine tekstregel. De links zijn hoger dan ze lijken, zodat je ze makkelijk raakt. */
-footer { margin: 10px 0 -12px; text-align: center; font-size: .75rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+footer { margin: clamp(10px, 9svh - 36px, 32px) 0 -12px; text-align: center; font-size: .75rem; color: rgb(255 255 255 / .75); text-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 .tijd { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 1.34em; }
 /* Klein om te zien, groter om te raken. */
 #info { position: relative; z-index: 1; width: 16px; height: 16px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: none; color: inherit; font: italic 600 .6875rem/1 var(--serif); }
