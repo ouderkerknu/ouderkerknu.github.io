@@ -27,9 +27,6 @@ main {
 h1 { margin: 0; font: 600 2.125rem/1.2 var(--serif); text-shadow: 0 2px 8px rgb(0 0 0 / .35); }
 h1 span { display: block; font-size: 1.25rem; font-weight: 400; font-style: italic; opacity: .85; }
 
-.vraag { margin: 6px 0 0; font: italic 600 1.25rem/1.2 var(--serif); color: #ffe2a0; text-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 2px 10px rgb(0 0 0 / .35); }
-/* Overdag is de lucht te licht voor goud. Dan de kleur van de molen. */
-:root[data-dagdeel="dag"] .vraag { color: #17455a; text-shadow: none; }
 header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 /* De vraag die in elke buurtapp voorbijkomt. Opent de WhatsApp-groep. */
 header a { flex: none; text-decoration: none; margin: 5px 0 0; padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: rgb(255 255 255 / .9); color: #14213a; font-size: .8125rem; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
@@ -70,7 +67,8 @@ header a { flex: none; text-decoration: none; margin: 5px 0 0; padding: 7px 12px
 a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .tekst { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.kant { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* Mag boven de slagboom uitsteken, zonder de tegel breder te maken. */
+.kant { display: flex; align-items: center; gap: 6px; margin-right: -50px; white-space: nowrap; }
 .heenweer { flex: none; width: 16px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pijl { width: 6px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .titel { overflow: hidden; white-space: nowrap; font: 600 2.25rem/1.15 var(--serif); color: var(--kleur); transition: color .4s; }
@@ -107,7 +105,8 @@ h2 { margin: 0; }
 /* De bronnen staan in het blad achter het i-knopje. */
 nav h3 { margin: 18px 0 4px; font: inherit; font-weight: 600; }
 nav a { display: flex; align-items: center; min-height: 44px; border-top: 1px solid rgb(255 255 255 / .12); color: inherit; text-underline-offset: 3px; }
-@media (max-width: 359px) { .kant { margin-right: -30px; } #meld { font-size: .8125rem; } }
+@media (max-width: 374px) { .kant { gap: 4px; font-size: .8125rem; } }
+@media (max-width: 359px) { #meld { font-size: .8125rem; } }
 .geenscript { position: fixed; inset: auto 0 0; margin: 0; padding: 16px; text-align: center; background: #000; }
 
 @media (max-width: 389px) { h1 { font-size: 1.75rem; } h1 span { font-size: 1.125rem; } }
@@ -130,7 +129,7 @@ nav a { display: flex; align-items: center; min-height: 44px; border-top: 1px so
 /* Iets lager, zodat de open boom onder het wolkje blijft. */
 .tegel:has(.melding:not([hidden])) .slagboom { align-self: flex-end; width: 76px; height: 70px; margin-left: 8px; }
 .melding svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
-@media (max-height: 600px) { .melding { top: -18px; } }
+@media (max-height: 600px) { .melding { top: -22px; } }
 button { font: inherit; color: #fff; cursor: pointer; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #meld { min-height: 44px; border: 1px solid rgb(255 255 255 / .35); border-radius: 22px; background: rgb(10 20 41 / .55); font-weight: 600; }
