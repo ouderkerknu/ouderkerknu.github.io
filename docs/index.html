@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icoon-192.png">
 <link rel="apple-touch-icon" href="icoon-180.png">
-<link rel="stylesheet" href="stijl.css?v=24">
+<link rel="stylesheet" href="stijl.css?v=25">
 </head>
 <body>
 <div class="achtergrond" aria-hidden="true"></div>
@@ -43,7 +43,7 @@
   <div class="tegels" aria-live="polite">
     <a class="tegel" id="krimpen" data-stand="laden" href="https://debouw.app/projects/kijk-ouderkerk-a-d-ijssel-krimpen-a-d-ijssel">
       <span class="tekst">
-        <span class="kant">Van en naar Krimpen<svg class="pijl" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg></span>
+        <span class="kant">Dijk Krimpen<svg class="pijl" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg></span>
         <span class="titel">…</span>
         <span class="uitleg">Even kijken</span>
         <span class="straks"></span>
@@ -61,7 +61,7 @@
     </a>
     <a class="tegel" id="gouda" data-stand="laden" href="https://debouw.app/projects/kijk-gouderak-lageweg">
       <span class="tekst">
-        <span class="kant">Van en naar Gouda<svg class="pijl" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg></span>
+        <span class="kant">Dijk Gouda<svg class="pijl" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5"/></svg></span>
         <span class="titel">…</span>
         <span class="uitleg">Even kijken</span>
         <span class="straks"></span>
@@ -86,8 +86,8 @@
 <dialog class="blad" id="blad" aria-labelledby="bladtitel">
   <h2 id="bladtitel" tabindex="-1" autofocus>Klopt het?</h2>
   <p>Meld alleen waar je zelf langsreed. Niet tijdens het rijden.</p>
-  <div class="kies" data-kant="krimpen" role="group" aria-label="Van en naar Krimpen"><span>Van en naar Krimpen<small id="nu-krimpen"></small></span><button></button><button></button></div>
-  <div class="kies" data-kant="gouda" role="group" aria-label="Van en naar Gouda"><span>Van en naar Gouda<small id="nu-gouda"></small></span><button></button><button></button></div>
+  <div class="kies" data-kant="krimpen" role="group" aria-label="Dijk Krimpen"><span>Dijk Krimpen<small id="nu-krimpen"></small></span><button></button><button></button></div>
+  <div class="kies" data-kant="gouda" role="group" aria-label="Dijk Gouda"><span>Dijk Gouda<small id="nu-gouda"></small></span><button></button><button></button></div>
   <p id="mislukt" role="alert"></p>
   <div class="acties"><button id="sluit">Annuleer</button><button id="verstuur">Meld</button></div>
 </dialog>
@@ -104,8 +104,8 @@
   <p id="kanniet" hidden></p>
   <div id="keuzes">
     <p>Je krijgt een bericht als de status verandert.</p>
-    <label>Van en naar Krimpen<input type="checkbox" role="switch" id="bel-krimpen"></label>
-    <label>Van en naar Gouda<input type="checkbox" role="switch" id="bel-gouda"></label>
+    <label>Dijk Krimpen<input type="checkbox" role="switch" id="bel-krimpen"></label>
+    <label>Dijk Gouda<input type="checkbox" role="switch" id="bel-gouda"></label>
   </div>
   <p id="belmislukt" role="alert"></p>
   <div class="acties een"><button id="belsluit">Klaar</button></div>
@@ -123,9 +123,9 @@
   <div class="acties een"><button id="infosluit">Klaar</button></div>
 </dialog>
 <noscript><p class="geenscript">Zet JavaScript aan om te zien of de dijk open is.</p></noscript>
-<script src="dijk.js?v=24"></script>
-<script src="meldingen.js?v=24"></script>
-<script src="berichten.js?v=24"></script>
-<script src="pagina.js?v=24"></script>
+<script src="dijk.js?v=25"></script>
+<script src="meldingen.js?v=25"></script>
+<script src="berichten.js?v=25"></script>
+<script src="pagina.js?v=25"></script>
 </body>
 </html>
