@@ -11,6 +11,9 @@ const GEBIED = {
 };
 const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", mogelijk: "Mogelijk open", onbekend: "Onbekend" };
 
+/** Uitleg die naast "Open" en de datum van de volgende afsluiting niets toevoegt. */
+const VANZELF = ["Tijdelijk opengesteld", "Geen afsluiting gemeld"];
+
 const KWARTIER = 15 * 60e3;
 
 let bestand = null;
@@ -28,7 +31,7 @@ function teken() {
     const status = metMeldingen(bepaal(route, bestand, nu), (meldingen ?? []).filter(m => m.kant === route), nu);
     tegel.dataset.stand = status.stand;
     tegel.querySelector(".titel").textContent = TITELS[status.stand];
-    tegel.querySelector(".uitleg").textContent = status.uitleg;
+    tegel.querySelector(".uitleg").textContent = VANZELF.includes(status.uitleg) && status.straks ? "" : status.uitleg;
     tegel.querySelector(".straks").textContent = status.straks ?? "";
     tegel.querySelector(".melding").hidden = !status.melding;
     tegel.querySelector(".melding span").textContent = status.melding ?? "";
