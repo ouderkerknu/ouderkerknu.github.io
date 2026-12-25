@@ -89,7 +89,7 @@ footer { margin: 10px 0 -12px; text-align: center; font-size: .75rem; color: rgb
 nav { display: flex; justify-content: center; align-items: center; margin-top: -8px; }
 h2 { margin: 0 2px 0 0; font: inherit; }
 nav a { display: flex; align-items: center; min-height: 44px; padding: 0 6px; color: inherit; text-underline-offset: 3px; white-space: nowrap; }
-@media (max-width: 359px) { h2 { display: none; } }
+@media (max-width: 359px) { nav h2 { display: none; } #meld { font-size: .8125rem; } }
 .geenscript { position: fixed; inset: auto 0 0; margin: 0; padding: 16px; text-align: center; background: #000; }
 
 @media (min-width: 430px) { .smal { display: none; } }
@@ -120,11 +120,11 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #meld { min-height: 44px; border: 1px solid rgb(255 255 255 / .35); border-radius: 22px; background: rgb(10 20 41 / .55); font-weight: 600; }
 #meld:disabled { color: rgb(255 255 255 / .8); border-color: transparent; cursor: default; }
 
-#blad { width: 100%; max-width: 480px; margin: auto auto 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; background: #14213a; color: #fff; }
-#blad::backdrop { background: rgb(0 0 0 / .5); }
+.blad { width: 100%; max-width: 480px; margin: auto auto 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; background: #14213a; color: #fff; }
+.blad::backdrop { background: rgb(0 0 0 / .5); }
 /* De titel krijgt de focus bij het openen. Anders tekent Safari een rand om de eerste knop en lijkt die gekozen. */
-#blad h2 { font: 600 1.5rem/1.2 var(--serif); outline: none; }
-#blad p { margin: 4px 0 0; color: rgb(255 255 255 / .75); }
+.blad h2 { font: 600 1.5rem/1.2 var(--serif); outline: none; }
+.blad p { margin: 4px 0 0; color: rgb(255 255 255 / .75); }
 .kies { display: grid; grid-template-columns: 1fr 92px 104px; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; }
 .kies button { min-height: 48px; border: 1px solid rgb(255 255 255 / .28); border-radius: 16px; background: none; font-weight: 600; }
 .kies [aria-pressed="true"] { color: #0b1424; border-color: transparent; background: #78e6ad; }
@@ -139,3 +139,28 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 @media (max-height: 600px) { main { padding-block: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom)); } footer { margin-bottom: -6px; } .tegel { padding-block: 7px; } .melding { top: 7px; } }
 #meld[hidden] { display: none; }
+
+/* Bericht bij wijziging */
+.onder { display: flex; gap: 8px; }
+#meld { flex: 1; }
+#bel { flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .35); border-radius: 50%; background: rgb(10 20 41 / .55); }
+#bel[hidden] { display: none; }
+#bel svg, .blad li svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#bel.aan { background: #fff; color: #0b1424; border-color: transparent; }
+#bel.aan path:first-child { fill: currentColor; }
+.blad ol { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: stap; }
+.blad li { counter-increment: stap; display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid rgb(255 255 255 / .12); }
+.blad li::before { content: counter(stap); flex: none; width: 1ch; font: 600 1.25rem/1 var(--serif); }
+.blad li span { flex: 1; }
+.blad li small { display: block; font-size: .8125rem; color: rgb(255 255 255 / .75); }
+.blad li svg { flex: none; width: 26px; height: 26px; }
+.blad li img { flex: none; width: 30px; height: 30px; border-radius: 7px; }
+.blad label { display: flex; justify-content: space-between; align-items: center; min-height: 56px; margin-top: 6px; font-weight: 600; }
+.blad p + label { margin-top: 10px; }
+.blad input { appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: rgb(255 255 255 / .22) radial-gradient(circle at 16px, #fff 12.5px, transparent 13px); }
+.blad input:checked { background: #78e6ad radial-gradient(circle at 38px, #fff 12.5px, transparent 13px); }
+.acties.een { grid-template-columns: 1fr; }
+.acties.een button { background: #fff; color: #0b1424; }
+.blad input:disabled { opacity: .5; }
+.blad input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.blad [hidden] { display: none; }

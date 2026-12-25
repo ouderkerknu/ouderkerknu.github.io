@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icoon-192.png">
 <link rel="apple-touch-icon" href="icoon-180.png">
-<link rel="stylesheet" href="stijl.css?v=19">
+<link rel="stylesheet" href="stijl.css?v=20">
 </head>
 <body>
 <div class="achtergrond" aria-hidden="true"></div>
@@ -77,7 +77,7 @@
         <circle class="lamp" cx="12" cy="47" r="5"/>
       </svg>
     </a>
-    <button id="meld" hidden>Net langsgereden? Klopt het?</button>
+    <div class="onder"><button id="meld" hidden>Net langsgereden? Klopt het?</button><button id="bel" hidden aria-label="Bericht bij wijziging"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6z"/><path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0"/></svg></button></div>
   </div>
   <footer>
     <span id="bijgewerkt"></span>
@@ -89,7 +89,7 @@
     </nav>
   </footer>
 </main>
-<dialog id="blad" aria-labelledby="bladtitel">
+<dialog class="blad" id="blad" aria-labelledby="bladtitel">
   <h2 id="bladtitel" tabindex="-1" autofocus>Klopt het?</h2>
   <p>Meld alleen waar je zelf langsreed. Niet tijdens het rijden.</p>
   <div class="kies" data-kant="krimpen" role="group" aria-label="Dijk naar Krimpen"><span>Naar Krimpen<small id="nu-krimpen"></small></span><button></button><button></button></div>
@@ -97,9 +97,29 @@
   <p id="mislukt" role="alert"></p>
   <div class="acties"><button id="sluit">Annuleer</button><button id="verstuur">Meld</button></div>
 </dialog>
+<dialog class="blad" id="belblad" aria-labelledby="beltitel">
+  <h2 id="beltitel" tabindex="-1" autofocus>Bericht bij wijziging</h2>
+  <div id="stappen">
+    <p>Zet Ouderkerk Nu eerst op je beginscherm.</p>
+    <ol>
+      <li><span>Tik in Safari op <b>Deel</b><small>Niet te zien? Tik eerst op •••</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M8 10H5.5v11h13V10H16"/></svg></li>
+      <li><span>Kies <b>Zet op beginscherm</b><small>Laat "Open als webapp" aan staan</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></li>
+      <li><span>Open <b>Ouderkerk Nu</b> vanaf je beginscherm en tik weer op de bel</span><img src="icoon-180.png" alt=""></li>
+    </ol>
+  </div>
+  <p id="kanniet" hidden></p>
+  <div id="keuzes">
+    <p>Je krijgt een bericht als de status verandert.</p>
+    <label>Naar Krimpen<input type="checkbox" role="switch" id="bel-krimpen"></label>
+    <label>Naar Gouda<input type="checkbox" role="switch" id="bel-gouda"></label>
+  </div>
+  <p id="belmislukt" role="alert"></p>
+  <div class="acties een"><button id="belsluit">Klaar</button></div>
+</dialog>
 <noscript><p class="geenscript">Zet JavaScript aan om te zien of de dijk open is.</p></noscript>
-<script src="dijk.js?v=19"></script>
-<script src="meldingen.js?v=19"></script>
-<script src="pagina.js?v=19"></script>
+<script src="dijk.js?v=20"></script>
+<script src="meldingen.js?v=20"></script>
+<script src="berichten.js?v=20"></script>
+<script src="pagina.js?v=20"></script>
 </body>
 </html>

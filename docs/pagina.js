@@ -6,6 +6,7 @@ const GEBIED = {
   // Adres van de meldingendienst bij Cloudflare. Leeg: de pagina werkt zonder.
   meldingen: "https://ouderkerknu.buurtpreventiepolderpark.workers.dev/meldingen",
   bezoek: "https://ouderkerknu.buurtpreventiepolderpark.workers.dev/bezoek",
+  berichten: "https://ouderkerknu.buurtpreventiepolderpark.workers.dev/berichten",
   routes: ["krimpen", "gouda"],
 };
 const TITELS = { open: "Open", deels: "Deels dicht", dicht: "Dicht", twijfel: "Niet zeker", mogelijk: "Mogelijk open", onbekend: "Onbekend" };
@@ -102,7 +103,7 @@ async function laadNieuweVersie() {
   try {
     const antwoord = await fetch(location.pathname, { cache: "reload" });
     const nieuw = antwoord.ok && versie(await antwoord.text());
-    if (!nieuw || !(nieuw > +versie(document.scripts[document.scripts.length - 1].src)) || el("blad").open) return;
+    if (!nieuw || !(nieuw > +versie(document.scripts[document.scripts.length - 1].src)) || document.querySelector("dialog[open]")) return;
     // Per versie één poging, anders blijft hij laden als de telefoon toch de oude bewaart.
     if (sessionStorage.getItem("versie") === nieuw) return;
     sessionStorage.setItem("versie", nieuw);
