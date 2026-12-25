@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icoon-192.png">
 <link rel="apple-touch-icon" href="icoon-180.png">
-<link rel="stylesheet" href="stijl.css?v=22">
+<link rel="stylesheet" href="stijl.css?v=23">
 </head>
 <body>
 <div class="achtergrond" aria-hidden="true"></div>
@@ -80,13 +80,7 @@
     <div class="onder"><button id="meld" hidden>Net langsgereden? Klopt het?</button><button id="bel" hidden aria-label="Bericht bij wijziging"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6z"/><path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0"/></svg></button></div>
   </div>
   <footer>
-    <div class="tijd"><span id="bijgewerkt"></span><button id="info" aria-label="Geen garantie, lees meer">i</button></div>
-    <nav aria-labelledby="bronnen">
-      <h2 id="bronnen">Bronnen:</h2>
-      <a href="https://debouw.app/projects/dijkversterking-kijk-1">KIJK-berichten</a>
-      <a href="https://bereikbaarheidkijk.nl/">KIJK-kaart</a>
-      <a href="https://melvin.ndw.nu/public">NDW-planning</a>
-    </nav>
+    <div class="tijd"><span id="bijgewerkt"></span><button id="info" aria-label="Bronnen en disclaimer">i</button></div>
   </footer>
 </main>
 <dialog class="blad" id="blad" aria-labelledby="bladtitel">
@@ -120,12 +114,18 @@
   <h2 id="infotitel" tabindex="-1" autofocus>Geen garantie</h2>
   <p>De status komt uit openbare bronnen en meldingen van mensen. Die kunnen onjuist, onvolledig of verouderd zijn. Je kunt er geen rechten aan ontlenen.</p>
   <p>Volg altijd de borden en verkeersregelaars langs de weg.</p>
+  <nav aria-labelledby="bronnen">
+    <h3 id="bronnen">Bronnen</h3>
+    <a href="https://debouw.app/projects/dijkversterking-kijk-1">KIJK-berichten</a>
+    <a href="https://bereikbaarheidkijk.nl/">KIJK-kaart</a>
+    <a href="https://melvin.ndw.nu/public">NDW-planning</a>
+  </nav>
   <div class="acties een"><button id="infosluit">Klaar</button></div>
 </dialog>
 <noscript><p class="geenscript">Zet JavaScript aan om te zien of de dijk open is.</p></noscript>
-<script src="dijk.js?v=22"></script>
-<script src="meldingen.js?v=22"></script>
-<script src="berichten.js?v=22"></script>
-<script src="pagina.js?v=22"></script>
+<script src="dijk.js?v=23"></script>
+<script src="meldingen.js?v=23"></script>
+<script src="berichten.js?v=23"></script>
+<script src="pagina.js?v=23"></script>
 </body>
 </html>
