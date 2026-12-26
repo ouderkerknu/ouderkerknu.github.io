@@ -179,3 +179,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .blad input:disabled { opacity: .5; }
 .blad input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .blad [hidden] { display: none; }
+
+/* Wit met het poppetje, net als de wolkjes met meldingen: hier meld je zelf. */
+#meld { position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; border-color: rgb(255 255 255 / .85); background: rgb(255 255 255 / .26); color: #fff; white-space: nowrap; }
+#meld[hidden] { display: none; }
+#meld svg { flex: none; box-sizing: border-box; width: 24px; height: 24px; padding: 6px; border-radius: 50%; background: #fff; fill: #14213a; }
+@media (max-width: 374px) { #meld { gap: 6px; } #meld svg { width: 20px; height: 20px; padding: 4.5px; } }
+/* De kleur van wat mensen melden. */
+.melding[data-gemeld="open"] { background: #78e6ad; }
+.melding[data-gemeld="dicht"] { background: #ff8578; }
+.melding[data-gemeld="twijfel"] { background: #ffcc78; }

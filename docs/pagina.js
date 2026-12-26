@@ -25,18 +25,19 @@ function teken() {
   if (!geladen) return;
   for (const route of GEBIED.routes) {
     const tegel = document.getElementById(route);
-    const status = metMeldingen(bepaal(route, bestand, nu), (meldingen ?? []).filter(m => m.kant === route), nu);
+    const status = metMeldingen(bepaal(route, bestand, nu), sindsWissel(route, bestand, meldingen ?? [], nu), nu);
     tegel.dataset.stand = status.stand;
     tegel.querySelector(".titel").textContent = TITELS[status.stand];
     tegel.querySelector(".uitleg").textContent = status.uitleg;
     tegel.querySelector(".straks").textContent = status.straks ?? "";
     tegel.querySelector(".melding").hidden = !status.melding;
     tegel.querySelector(".melding span").textContent = status.melding ?? "";
+    tegel.querySelector(".melding").dataset.gemeld = status.gemeld ?? "";
   }
   document.getElementById("bijgewerkt").textContent = bestand ? `Bijgewerkt ${bijgewerktTekst(bestand.bijgewerkt)}` : "";
   const meld = document.getElementById("meld");
   meld.hidden = !meldingen;
-  meld.textContent = Object.keys(eigenMeldingen()).length ? "Bedankt! Nog iets melden?" : "Net langsgereden? Klopt het?";
+  meld.querySelector("span").textContent = Object.keys(eigenMeldingen()).length ? "Bedankt! Nog iets melden?" : "Langsgereden? Meld de status";
   pasTitels();
 }
 

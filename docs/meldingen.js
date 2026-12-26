@@ -9,34 +9,50 @@ const GENOEG = 2;
  * Voegt meldingen toe aan de status uit de bronnen.
  * Losse meldingen overrulen de bronnen niet: "dicht" maakt van Open hooguit "Niet zeker", "open" verandert niets.
  * Zijn de laatste twee gelijk, dan wel: twee keer "dicht" wordt "Dicht", twee keer "open" wordt "Mogelijk open".
+ * Spreken de laatste twee elkaar tegen, dan tellen de meldingen niet mee.
  */
 function metMeldingen(status, meldingen, nu) {
   const recent = meldingen.filter(m => nu - m.tijd < MELDING_GELDIG).sort((a, b) => a.tijd - b.tijd);
-  if (!recent.length) return { ...status, melding: null };
+  if (!recent.length) return { ...status, melding: null, gemeld: null };
 
   const laatste = recent.at(-1);
   const laatsteAnders = recent.findLast(m => m.stand !== laatste.stand);
   const gelijk = recent.length - 1 - recent.lastIndexOf(laatsteAnders);
   const genoeg = gelijk >= GENOEG;
   const anders = genoeg ? null : laatsteAnders;
+  // Spreken mensen elkaar tegen, dan gelden alleen de bronnen. Maar nooit "Open" bij twijfel.
+  if (anders && status.stand === "open") {
+    return { ...status, stand: "twijfel", uitleg: "Volgens de bronnen open", melding: "Meldingen verschillen", gemeld: "twijfel" };
+  }
+  if (anders) return { ...status, melding: null, gemeld: null };
+
   const woord = { open: "Open", dicht: "Dicht" };
-  const melding = anders
-    ? `${woord[anders.stand]} ${tijd(anders.tijd)}, ${laatste.stand} ${tijd(laatste.tijd)}`
-    : `${laatste.stand === status.stand ? "Bevestigd" : `${woord[laatste.stand]} gemeld`}, ${tijd(laatste.tijd)}${gelijk > 1 ? ` (${gelijk}x)` : ""}`;
+  const melding = `${laatste.stand === status.stand ? "Bevestigd" : `${woord[laatste.stand]} gemeld`}, ${tijd(laatste.tijd)}${gelijk > 1 ? ` (${gelijk}x)` : ""}`;
+  const gemeld = laatste.stand;
 
   if (genoeg && laatste.stand === "dicht") {
-    return { ...status, stand: "dicht", uitleg: status.stand === "open" ? "Volgens de bronnen open" : status.uitleg, melding };
+    return { ...status, stand: "dicht", uitleg: status.stand === "open" ? "Volgens de bronnen open" : status.uitleg, melding, gemeld };
   }
   if (genoeg && ["dicht", "twijfel", "onbekend"].includes(status.stand)) {
-    return { ...status, stand: "mogelijk", uitleg: status.uitleg.replace("Volgens planning tot", "Planning: dicht tot"), melding };
+    return { ...status, stand: "mogelijk", uitleg: status.uitleg.replace("Volgens planning tot", "Planning: dicht tot"), melding, gemeld };
   }
   const dichtGemeld = !genoeg && recent.some(m => m.stand === "dicht");
   if (dichtGemeld && (status.stand === "open" || status.stand === "deels")) {
-    return { ...status, stand: "twijfel", uitleg: status.stand === "open" ? "Volgens de bronnen open" : status.uitleg, melding };
+    return { ...status, stand: "twijfel", uitleg: status.stand === "open" ? "Volgens de bronnen open" : status.uitleg, melding, gemeld };
   }
   // De melding zegt al genoeg, dus een regel minder op de tegel.
-  if (status.uitleg === "Geen afsluiting gemeld") return { ...status, uitleg: "", melding };
-  return { ...status, melding };
+  if (status.uitleg === "Geen afsluiting gemeld") return { ...status, uitleg: "", melding, gemeld };
+  return { ...status, melding, gemeld };
+}
+
+/**
+ * De meldingen van een kant die nog iets zeggen. Gaat de dijk volgens planning open of dicht,
+ * dan vervallen de meldingen van daarvoor. Hoe vers de bronnen zijn, doet hier niet mee.
+ */
+function sindsWissel(kant, bestand, meldingen, nu) {
+  const gepland = t => bepaal(kant, { ...bestand, bijgewerkt: t, bronnen: bestand.bronnen.map(() => t) }, t).stand;
+  const hier = meldingen.filter(m => m.kant === kant);
+  return bestand ? hier.filter(m => gepland(m.tijd) === gepland(nu)) : hier;
 }
 
 /** De twee antwoorden bij de status die er nu staat. Is die niet duidelijk open of dicht, dan valt er niets te bevestigen. */
@@ -53,4 +69,4 @@ function leesMeldingen(json) {
     .map(m => ({ kant: m.kant, stand: m.stand, tijd: new Date(m.tijd) }));
 }
 
-if (typeof module !== "undefined") module.exports = { metMeldingen, antwoorden, leesMeldingen };
+if (typeof module !== "undefined") module.exports = { metMeldingen, sindsWissel, antwoorden, leesMeldingen };
