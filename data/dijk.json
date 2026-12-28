@@ -1,8 +1,8 @@
 {
- "bijgewerkt": "2026-12-28T14:49:29Z",
+ "bijgewerkt": "2026-12-28T15:05:18Z",
  "bronnen": {
-  "berichten": "2026-12-28T14:49:29Z",
-  "kaart": "2026-12-28T14:49:29Z"
+  "berichten": "2026-12-28T15:05:18Z",
+  "kaart": "2026-12-28T15:05:18Z"
  },
  "openingen": [
   {
@@ -1166,6 +1166,18 @@
     ]
    ],
    "bron": "kaart"
+  },
+  {
+   "kant": "gouda",
+   "weg": "IJsseldijk-Noord",
+   "soort": "dicht",
+   "bron": "kijk",
+   "perioden": [
+    [
+     "2026-12-22T15:29:44Z",
+     "2026-12-29T15:29:44Z"
+    ]
+   ]
   }
  ]
 }
