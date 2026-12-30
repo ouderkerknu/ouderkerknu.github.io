@@ -114,7 +114,25 @@ const openRe = /(openstelling|opengesteld|weer open|weer bereikbaar)/i;
 /** Open op bepaalde uren of dagen is geen openstelling: dan blijft de planning gelden. */
 const deelsOpenRe = /(\d{1,2}(?:[.:]\d{2})?(?: uur)? ?(?:-|–|tot|en) ?\d{1,2}(?:[.:]\d{2}| ?uur)|overdag|werktijden|werkdagen|weekend|spits|'s (?:ochtends|middags|avonds|nachts))/i;
 const overOpenRe = /(\bopen|bereikbaar|dicht|afgesloten)/i;
+const pauzeRe = /(openstelling|opengesteld|open te stellen|\bpauze|middag|\b12[.:]00)/i;
 const plekRe = /(\bbij\b|t\.?h\.?v|ter hoogte|\bnr\b|nummer)/i;
+
+const tijdRegelRe = /^(?:van |tussen )?(\d{1,2})[.:](\d{2})(?: uur)? ?(?:-|–|tot|en) ?(\d{1,2})[.:](\d{2})(?: uur)?: ?(.+)/i;
+/**
+ * Tijden per regel, zoals "09.00 tot 12.00 uur: afgesloten." en "12.00 tot 13.00 uur: open".
+ * Geeft { dicht, pauzes } met vensters [uur, minuut, uur, minuut]. Null als één regel onduidelijk is,
+ * als de tijden niet op elkaar aansluiten, of als er niet bij staat dat het om werkdagen gaat.
+ */
+function leesRooster(b) {
+  if (!/werkdagen/i.test(b.tekst)) return null;
+  const rijen = b.body.flatMap(r => {
+    const m = r.match(tijdRegelRe);
+    return m ? [{ venster: m.slice(1, 5).map(Number), dicht: /^(?:afgesloten|dicht)\b/i.test(m[5]), open: /^open\b/i.test(m[5]) && !dichtRe.test(m[5]) }] : [];
+  });
+  const sluitAan = rijen.every((r, i) => !i || r.venster[0] === rijen[i - 1].venster[2] && r.venster[1] === rijen[i - 1].venster[3]);
+  if (rijen.length < 2 || !sluitAan || !rijen.every(r => r.dicht || r.open) || !rijen[0].dicht || !rijen.at(-1).dicht) return null;
+  return { dicht: rijen.filter(r => r.dicht).map(r => r.venster), pauzes: rijen.filter(r => r.open).map(r => r.venster) };
+}
 
 const zinnenIn = lijst => lijst.flatMap(r => r.split(/(?<=[.!?]) /));
 
@@ -151,7 +169,7 @@ export function leesBerichten(berichten, nu = new Date()) {
     return new Date(Math.max(b.op, eerste ? nl(...eerste) : 0));
   };
 
-  const openingen = [], sluitingen = [], twijfel = [];
+  const openingen = [], sluitingen = [], twijfel = [], pauzes = [];
   const voegToe = (doel, b, kant, weg, perioden, extra = {}) => {
     // Een later "weer open" beëindigt wat dan al dicht was.
     const open = lijst.find(c => c.op > b.op && c.opent && raakt(kant, weg, c))?.op;
@@ -173,9 +191,14 @@ export function leesBerichten(berichten, nu = new Date()) {
       if (!b.sluit) continue;
 
       const zinnen = zinnenVan(b);
-      const uren = urenIn(b.titel) ?? urenIn(zinnen.find(z => dichtRe.test(z) && urenIn(z)) ?? "");
-      const doel = b.kanten.length === 1 && !busRe.test(b.titel) ? sluitingen : twijfel;
+      // Uren in een zin over een openstelling zijn niet de uren van de afsluiting.
+      const vakken = zinnen.filter(z => dichtRe.test(z) && !/\bopen/i.test(z)).map(urenIn).filter(Boolean);
       const wanneer = wanneerVan(b);
+      const rooster = wanneer?.van ? leesRooster(b) : null;
+      // Noemt KIJK verschillende tijden die niet als rooster te lezen zijn, dan is de hele dag onzeker.
+      const onduidelijk = !rooster && !urenIn(b.titel) && (new Set(vakken.map(String)).size > 1 || b.body.filter(r => tijdRegelRe.test(r)).length > 1);
+      const uren = urenIn(b.titel) ?? (onduidelijk ? null : vakken[0] ?? null);
+      const doel = b.kanten.length === 1 && !busRe.test(b.titel) && !onduidelijk ? sluitingen : twijfel;
       if (/(diverse|meerdere|verschillende|toelichting)/i.test(b.titel)) {
         voegToe(twijfel, b, kant, b.weg, [[b.op, new Date(b.op.getTime() + 7 * dag)]]);
       } else if (!wanneer) {
@@ -183,6 +206,24 @@ export function leesBerichten(berichten, nu = new Date()) {
         const morgen = new Date(b.op.getTime() + dag);
         voegToe(doel, b, kant, b.weg, [[b.op, morgen]]);
         voegToe(twijfel, b, kant, b.weg, [[morgen, new Date(b.op.getTime() + 7 * dag)]]);
+      } else if (rooster) {
+        const start = nl(...wanneer.van);
+        const eind = wanneer.tot ?? leesEind(b.tekst, start, b.op);
+        const opvolger = lijst.find(c => c.op > b.op && (c.sluit || c.opent) && raakt(kant, b.weg, c))?.op;
+        const na = n => [wanneer.van[0], wanneer.van[1], wanneer.van[2] + n];
+        const vensters = (van, tot) => rooster.dicht.flatMap(u => maakPerioden({ van, tot }, u)).sort((x, y) => x[0] - y[0]);
+        voegToe(doel, b, kant, b.weg, vensters(wanneer.van, eind ?? na(13)));
+        // Ook de twijfel daarna geldt alleen in de genoemde uren.
+        if (!eind) voegToe(twijfel, b, kant, b.weg, vensters(na(14), na(89)).filter(([van]) => !opvolger || van < opvolger));
+        if (doel === sluitingen && rooster.pauzes.length) {
+          const stops = lijst.filter(c => c.op > b.op && (c.sluit || c.opent) && raakt(kant, b.weg, c)).map(c => c.sluit ? beginVan(c) : c.op);
+          // Zegt KIJK later iets over de openstelling, dan rekenen we niet meer op de pauze.
+          stops.push(...lijst.filter(c => c.op > b.op && !c.sluit && (c.kant ?? kant) === kant && pauzeRe.test(c.tekst)
+            && zinnenIn([c.titel, ...c.body]).some(z => wegIn(z) === b.weg)).map(c => c.op));
+          if (eind) stops.push(erna(eind));
+          const tot = stops.length ? new Date(Math.min(...stops)) : null;
+          if (!tot || tot > nu) pauzes.push({ kant, weg: b.weg, van: iso(start), tot: tot && iso(tot), dicht: rooster.dicht });
+        }
       } else if (wanneer.van && !wanneer.tot) {
         const start = nl(...wanneer.van);
         const eind = leesEind(b.tekst, start, b.op);
@@ -222,7 +263,7 @@ export function leesBerichten(berichten, nu = new Date()) {
       }
     }
   }
-  return { openingen, sluitingen, twijfel };
+  return { openingen, sluitingen, twijfel, pauzes };
 }
 
 const totRe = "\\b(?:t/m|tot en met|tot)(?: aan)?(?: na)?(?: in)?(?: het| de)? ";
@@ -287,6 +328,21 @@ export function rekKaart(kaart, sluitingen, eerder = {}, nu = new Date()) {
     return new Date(eind) > nu ? [{ ...m, perioden: [[van, eind]] }] : [];
   });
   return { kaart: uit, vervangen };
+}
+
+/**
+ * Meldt KIJK een pauze in een dagafsluiting, dan knippen we die uit de planning van dezelfde weg.
+ * Alleen als de geplande tijden precies die van KIJK zijn, van de eerste tot de laatste afsluiting op die dag.
+ * Wijkt de planning af, dan blijft de hele afsluiting staan.
+ */
+export function knipPauzes(meldingen, pauzes) {
+  return meldingen.map(m => m.soort !== "dicht" ? m : { ...m, perioden: m.perioden.flatMap(([van, tot]) => {
+    const p = pauzes.find(p => p.kant === m.kant && p.weg === m.weg && p.van <= van && (!p.tot || tot <= p.tot));
+    if (!p) return [[van, tot]];
+    const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date(van)).split("-").map(Number);
+    const delen = p.dicht.map(([u, min, u2, min2]) => [iso(nl(d[0], d[1] - 1, d[2], u, min)), iso(nl(d[0], d[1] - 1, d[2], u2, min2))]);
+    return delen[0][0] === van && delen.at(-1)[1] === tot ? delen : [[van, tot]];
+  }) });
 }
 
 /**

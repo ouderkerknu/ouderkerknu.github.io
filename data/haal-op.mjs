@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { filterDijk } from "./filter.mjs";
-import { leesBerichten, leesKaart, projecten, rekKaart, verwerk } from "./kijk.mjs";
+import { knipPauzes, leesBerichten, leesKaart, projecten, rekKaart, verwerk } from "./kijk.mjs";
 
 const bestand = new URL("./dijk.json", import.meta.url);
 const nu = new Date();
@@ -44,6 +44,7 @@ try {
 } catch (fout) {
   console.log(`::warning::${fout.message}`);
   berichten = {
+    pauzes: oud.pauzes ?? [],
     openingen: (oud.openingen ?? []).filter(o => new Date(o.tot) > nu),
     twijfel: (oud.twijfel ?? []).filter(m => m.bron === "kijk").map(m => ({ ...m, perioden: m.perioden.filter(geldig) })),
     sluitingen: (oud.meldingen ?? []).filter(m => m.bron === "kijk").map(m => ({ ...m, perioden: m.perioden.filter(geldig) })),
@@ -57,9 +58,9 @@ try {
   kaart = (oud.twijfel ?? []).filter(m => m.bron === "kaart").map(m => ({ ...m, perioden: m.perioden.filter(geldig) }));
 }
 
-const { openingen, sluitingen, twijfel } = berichten;
+const { openingen, sluitingen, twijfel, pauzes } = berichten;
 const gerekt = rekKaart(kaart, [...ndw.meldingen, ...sluitingen], oud.vervangen, nu);
-const dicht = verwerk([...ndw.meldingen.map(m => ({ ...m, bron: "ndw" })), ...sluitingen], openingen);
+const dicht = verwerk(knipPauzes([...ndw.meldingen.map(m => ({ ...m, bron: "ndw" })), ...sluitingen], pauzes), openingen);
 const opKaart = verwerk(gerekt.kaart.map(m => ({ ...m, bron: "kaart" })), openingen);
 // Een losse vermelding valt weg als NDW of een ander bericht voor diezelfde dagen de precieze tijden geeft.
 const precies = m => dicht.zeker.some(z => z.soort === "dicht" && z.kant === m.kant && z.weg === m.weg
@@ -69,6 +70,8 @@ const resultaat = {
   bijgewerkt: ndw.bijgewerkt,
   bronnen,
   openingen,
+  // Ook alleen voor de volgende run, als KIJK dan onbereikbaar is.
+  pauzes,
   // Alleen voor de volgende run; de app en de pagina gebruiken dit niet. Is de kaart onbereikbaar, dan bewaren we het.
   vervangen: bronnen.kaart === nuTekst ? gerekt.vervangen : oud.vervangen ?? {},
   meldingen: dicht.zeker,
